@@ -1,0 +1,40 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container text-center mt-5">
+    <div class="row mt-4">
+        <div class="col">
+            <h1 class="display-4">Bem-vindo ao Norion Advisor</h1>
+            <p class="lead mt-3">
+                Descubra a máquina ideal para as necessidades da sua empresa em minutos. Responda ao nosso quiz personalizado e obtenha recomendações sob medida.
+            </p>
+            <a class="btn btn-custom btn-lg mt-4 mb-5" asp-page="/Quiz">Começar o Quiz</a>
+
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col">
+            <h2>Por que usar o Norion Advisor?</h2>
+            <p class="mt-3">
+                Nosso objetivo é simplificar o processo de escolha de hardware para empresas como a sua. Com nosso quiz, você terá:
+            </p>
+            <ul class="list-unstyled">
+                <li><i class="bi bi-check-circle text-success"></i> Recomendação personalizada</li>
+                <li><i class="bi bi-check-circle text-success"></i> Economia de tempo e recursos</li>
+                <li><i class="bi bi-check-circle text-success"></i> Garantia de escolher a máquina certa</li>
+            </ul>
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col">
+            <h2>Sobre a Norion</h2>
+            <p class="mt-3">
+                Na Norion, somos especialistas em soluções de tecnologia que ajudam empresas a atingir seu potencial máximo. Combinamos expertise em hardware e software para fornecer as ferramentas certas para você.
+            </p>
+            <a href="https://www.norion.ind.br/" class="btn btn-secondary">Saiba Mais</a>
+        </div>
+    </div>
+</div>
