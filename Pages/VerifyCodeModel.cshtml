@@ -1,0 +1,25 @@
+@page
+@model NorionAdvisor.Pages.VerifyCodeModel
+@{
+    ViewData["Title"] = "Verificar Código";
+}
+
+<h1>Verificar Código</h1>
+
+<p>Digite o código de recuperação que enviamos para o seu e-mail.</p>
+
+<form method="post">
+    <div class="form-group">
+        <label for="Input_Code">Código de Recuperação</label>
+        <input type="text" id="Input_Code" name="Input.Code" class="form-control" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">Verificar Código</button>
+</form>

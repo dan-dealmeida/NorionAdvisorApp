@@ -1,7 +1,20 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// Add session services
+builder.Services.AddDistributedMemoryCache(); // Use in-memory cache for session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Set session timeout
+    options.Cookie.HttpOnly = true; // Make the cookie HTTP-only
+    options.Cookie.IsEssential = true; // Mark the cookie as essential for session functionality
+});
 
 var app = builder.Build();
 
@@ -14,6 +27,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Enable session middleware
+app.UseSession();
 
 app.UseRouting();
 

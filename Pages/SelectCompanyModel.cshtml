@@ -1,0 +1,38 @@
+@page
+@model NorionAdvisor.Pages.SelectCompanyModel
+@{
+    ViewData["Title"] = "Select Company";
+}
+
+<h2>Select Company</h2>
+
+@if (!string.IsNullOrEmpty(Model.UserData))
+{
+    <p><strong>User Info:</strong></p>
+    <p>@Model.UserData</p>
+
+    @if (Model.Companies != null && Model.Companies.Any())
+    {
+        <h3>Select a Company</h3>
+        <form method="post">
+            <div class="form-group">
+                <label for="company">Choose your company:</label>
+                <select id="company" name="company" class="form-control">
+                    @foreach (var company in Model.Companies)
+                    {
+                        <option value="@company.CNPJ">@company.NomeEmpresa (@company.Sigla)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+    }
+    else
+    {
+        <p>No companies found for this user.</p>
+    }
+}
+else
+{
+    <p>No user data found. Please log in again.</p>
+}

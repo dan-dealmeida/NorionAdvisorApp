@@ -33,3 +33,15 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+.btn-custom {
+  background-color: transparent; /* Botão transparente */
+  border: 2px solid #258cfb; /* Borda azul */
+  color: #258cfb; /* Texto azul */
+  transition: all 0.3s ease; /* Transição suave para o hover */
+}
+
+.btn-custom:hover {
+  background-color: #258cfb; /* Fundo azul ao passar o mouse */
+  color: white; /* Texto branco ao passar o mouse */
+  border-color: #258cfb; /* Mantém a borda azul */
+}
