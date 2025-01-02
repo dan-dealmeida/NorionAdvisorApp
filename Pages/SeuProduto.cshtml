@@ -1,0 +1,27 @@
+@page
+@model NorionAdvisor.Pages.SeuProdutoModel
+@{
+    ViewData["Title"] = "Produto Detalhes";
+}
+
+<h2>Detalhes do Produto</h2>
+
+@if (Model.Produto != null)
+{
+    <div>
+        <h3>@Model.Produto.Descricao</h3>
+        <ul>
+            <li><strong>Part Number:</strong> @Model.Produto.PartNumber</li>
+            <li><strong>Valor SC:</strong> @Model.Produto.ValorSC</li>
+            <li><strong>Valor Revenda:</strong> @Model.Produto.ValorOutrosRevenda</li>
+            <li><strong>Valor Uso/Consumo:</strong> @Model.Produto.ValorOutrosUsoConsumo</li>
+            <li><strong>DIFAL:</strong> @Model.Produto.Difal</li>
+            <li><strong>Sugestão ET:</strong> @Model.Produto.SugestaoET</li>
+            <li><strong>ID Família:</strong> @Model.Produto.IdFamilia</li>
+        </ul>
+    </div>
+}
+else
+{
+    <p>Produto não encontrado.</p>
+}

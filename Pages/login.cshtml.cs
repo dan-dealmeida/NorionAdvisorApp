@@ -22,6 +22,12 @@ namespace NorionAdvisor.Pages
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
+         public void OnGet()
+        {
+            // Clear all session data
+            HttpContext.Session.Clear();
+        }
+
         public IActionResult OnPost()
         {
             if (!ModelState.IsValid)

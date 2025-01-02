@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Http; 
+using Microsoft.AspNetCore.Http;
 using System.Text.Json;
 using NorionAdvisor.Models;
 using Microsoft.AspNetCore.Mvc;
 using MySql.Data.MySqlClient;
 using Dapper;
+using NorionAdvisor.Helpers; // Add reference to the helper
 
 namespace NorionAdvisor.Pages
 {
@@ -23,59 +24,49 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnGet()
         {
-            // Retrieve user data from session
-            string userDataJson = HttpContext.Session.GetString("UserData");
+            // Use the helper class to validate session and get user data
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
 
-            if (!string.IsNullOrEmpty(userDataJson))
+            if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
             {
-                // Deserialize JSON into an object
-                var userData = JsonSerializer.Deserialize<UserModel>(userDataJson);
+                return sessionResult;
+            }
 
-                // Print user data for debugging
-                Console.WriteLine("User Data from Session:");
-                Console.WriteLine(userDataJson);
+            // If session is valid, proceed with the rest of the logic
+            UserData = $"User Name: {user?.nome}, Company ID: {user?.idEmpresas}, Email: {user?.Email}";
 
-                // Use the user data (e.g., store in a property or use in logic)
-                UserData = $"User Name: {userData?.nome}, Company ID: {userData?.idEmpresas}, Email: {userData?.Email}";
-
-                try
+            try
+            {
+                using (var dbConnection = new MySqlConnection(_connectionString))
                 {
-                    using (var dbConnection = new MySqlConnection(_connectionString))
+                    dbConnection.Open();
+
+                    // Fetch companies related to the user's company ID
+                    string query = @"
+                        SELECT NomeEmpresa, CNPJ, sigla 
+                        FROM empresa 
+                        WHERE idEmpresas = @idEmpresas";
+
+                    // Use Dapper to execute the query
+                    Companies = dbConnection.Query<EmpresaModel>(query, new { idEmpresas = user?.idEmpresas }).ToList();
+
+                    // Print company data for debugging
+                    Console.WriteLine("Fetched Companies:");
+                    Companies.ForEach(company =>
                     {
-                        dbConnection.Open();
-
-                        // Fetch companies related to the user's company ID
-                        string query = @"
-                            SELECT NomeEmpresa, CNPJ, sigla 
-                            FROM empresa 
-                            WHERE idEmpresas = @idEmpresas";
-
-                        // Use Dapper to execute the query
-                        Companies = dbConnection.Query<EmpresaModel>(query, new { idEmpresas = userData?.idEmpresas }).ToList();
-
-                        // Print company data for debugging
-                        Console.WriteLine("Fetched Companies:");
-                        Companies.ForEach(company =>
-                        {
-                            Console.WriteLine(JsonSerializer.Serialize(company));
-                        });
-                    }
+                        Console.WriteLine(JsonSerializer.Serialize(company));
+                    });
                 }
-                catch (Exception ex)
-                {
-                    // Log and display the error
-                    Console.WriteLine($"Error: {ex.Message}");
-                    ErrorMessage = "Ocorreu um erro ao buscar empresas. Por favor, tente novamente.";
-                    return Page();
-                }
-
-                return Page(); // Proceed with rendering the page
             }
-            else
+            catch (Exception ex)
             {
-                // Redirect to the Login page if session data is not present
-                return RedirectToPage("/Login");
+                // Log and display the error
+                Console.WriteLine($"Error: {ex.Message}");
+                ErrorMessage = "Ocorreu um erro ao buscar empresas. Por favor, tente novamente.";
+                return Page();
             }
+
+            return Page(); // Proceed with rendering the page
         }
 
         public IActionResult OnPost(string company)
@@ -117,15 +108,15 @@ namespace NorionAdvisor.Pages
                         var updatedJson = JsonSerializer.Serialize(companyData);
 
                         // Print the serialized JSON before saving to session
-                        Console.WriteLine("Serialized Company JSON:");
-                        Console.WriteLine(updatedJson);
+                        // Console.WriteLine("Serialized Company JSON:");
+                        // Console.WriteLine(updatedJson);
 
                         HttpContext.Session.SetString("SelectedCompany", updatedJson);
 
                         // Print the session-stored JSON
                         var storedCompanyJson = HttpContext.Session.GetString("SelectedCompany");
-                        Console.WriteLine("Stored Company JSON from Session:");
-                        Console.WriteLine(storedCompanyJson);
+                        // Console.WriteLine("Stored Company JSON from Session:");
+                        // Console.WriteLine(storedCompanyJson);
                     }
                     else
                     {
@@ -142,12 +133,12 @@ namespace NorionAdvisor.Pages
             }
 
             // Print user data and company data
-            Console.WriteLine("Final User Data:");
-            Console.WriteLine(HttpContext.Session.GetString("UserData"));
-            Console.WriteLine("Final Selected Company Data:");
-            Console.WriteLine(HttpContext.Session.GetString("SelectedCompany"));
+            // Console.WriteLine("Final User Data:");
+            // Console.WriteLine(HttpContext.Session.GetString("UserData"));
+            // Console.WriteLine("Final Selected Company Data:");
+            // Console.WriteLine(HttpContext.Session.GetString("SelectedCompany"));
 
-            return Page();  // Proceed with rendering the page
+            return RedirectToPage("/QuizModel"); 
         }
     }
 }

@@ -1,0 +1,170 @@
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Http;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using MySql.Data.MySqlClient;
+using Dapper;
+using System.Collections.Generic;
+using NorionAdvisor.Models;
+using NorionAdvisor.Services;
+using NorionAdvisor.Helpers; // Add this for EmailService
+
+namespace NorionAdvisor.Pages
+{
+    public class QuizModel : PageModel
+    {
+        public string ErrorMessage { get; set; }
+        public List<MenuItem> MenuItems { get; set; }
+        public int Nivel { get; set; }
+        public string Titulo { get; set; }
+        public string TituloAtual { get; set; }
+        public string UserData { get; set; }
+
+
+        private readonly string _connectionString;
+        private readonly EmailService _emailService; // Add EmailService
+
+        public QuizModel(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            // Instanciar EmailService com base na configuração
+            _emailService = new EmailService(configuration);
+            Titulo = "Tipo";
+        }
+
+        public IActionResult OnGet()
+        {
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
+            if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
+            {
+                return sessionResult;
+            }
+            TituloAtual = Titulo;
+
+            Nivel = HttpContext.Session.GetInt32("Nivel") ?? 0;
+
+            if (Nivel != 0)
+            {
+                Titulo = HttpContext.Session.GetString("Titulo");
+            }
+
+            MenuItems = GetMenuItemsByNivel(Nivel);
+
+            return Page();
+        }
+
+        public IActionResult OnPost(string selectedOption)
+        {
+            StoreAnswerInSession(Titulo, selectedOption);
+            Nivel = HttpContext.Session.GetInt32("Nivel") ?? 0;
+
+            
+
+            Titulo = GetTextoForNivel(Nivel,selectedOption) ?? "escolha uma opção2";
+
+            if (!string.IsNullOrEmpty(Titulo) && Titulo.StartsWith("#"))
+            {
+                var answers = HttpContext.Session.GetString("Answers");
+                SendAnswersByEmail("sales-notifications@example.com", answers); // Replace with the recipient's email
+                string partNumber = Titulo.TrimStart('#');
+                return RedirectToPage("SeuProduto", new { partNumber });
+            }
+
+            int proximoNivel = GetProximoNivel(selectedOption);
+
+            
+
+            HttpContext.Session.SetString("Titulo", Titulo);
+            
+
+            HttpContext.Session.SetInt32("Nivel", proximoNivel);
+
+            
+
+            return RedirectToPage();
+        }
+
+        private List<MenuItem> GetMenuItemsByNivel(int nivel)
+        {
+            try
+            {
+                using (var dbConnection = new MySqlConnection(_connectionString))
+                {
+                    dbConnection.Open();
+                    string query = "SELECT Nome, ProximoNivel FROM Menu WHERE Nivel = @Nivel ORDER BY Ordem";
+                    return dbConnection.Query<MenuItem>(query, new { Nivel = nivel }).AsList();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erro ao carregar opções de menu: {ex.Message}");
+                return new List<MenuItem>();
+            }
+        }
+
+        private int GetProximoNivel(string selectedOption)
+        {
+            try
+            {
+                using (var dbConnection = new MySqlConnection(_connectionString))
+                {
+                    dbConnection.Open();
+                    string query = "SELECT ProximoNivel FROM Menu WHERE Nome = @Nome";
+                    return dbConnection.QuerySingleOrDefault<int>(query, new { Nome = selectedOption });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erro ao carregar próximo nível: {ex.Message}");
+                return 0; // Default to level 0 if error occurs
+            }
+        }
+
+        private string GetTextoForNivel(int nivel, string selectedOption)
+        {
+
+            Console.WriteLine(nivel +"/ " +selectedOption);
+            try
+            {
+                using (var dbConnection = new MySqlConnection(_connectionString))
+                {
+                    dbConnection.Open();
+                    string query = "SELECT Texto FROM Menu WHERE Nivel = @Nivel AND Nome = @Nome";
+                    return dbConnection.QuerySingleOrDefault<string>(query, new { Nivel = nivel, Nome = selectedOption });
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erro ao carregar texto: {ex.Message}");
+                return null;
+            }
+        }
+
+
+        private void StoreAnswerInSession(string question, string answer)
+        {
+            var answers = HttpContext.Session.GetString("Answers");
+            var answerDict = string.IsNullOrEmpty(answers)
+                ? new Dictionary<string, string>()
+                : JsonSerializer.Deserialize<Dictionary<string, string>>(answers);
+
+            answerDict[question] = answer;
+
+            string updatedAnswers = JsonSerializer.Serialize(answerDict);
+            HttpContext.Session.SetString("Answers", updatedAnswers);
+        }
+
+        private void SendAnswersByEmail(string email, string answers)
+        {
+            var answerDict = JsonSerializer.Deserialize<Dictionary<string, string>>(answers);
+            
+            if (answerDict != null)
+            {
+                var body = string.Join("\n", answerDict.Select(a => $"{a.Key}: {a.Value}"));
+                var subject = "Quiz Answers";
+                _emailService.SendEmail(email, subject, body); // Use EmailService to send the email
+            }
+        }
+    }
+}
