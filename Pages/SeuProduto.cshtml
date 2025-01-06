@@ -12,14 +12,38 @@
         <h3>@Model.Produto.Descricao</h3>
         <ul>
             <li><strong>Part Number:</strong> @Model.Produto.PartNumber</li>
-            <li><strong>Valor SC:</strong> @Model.Produto.ValorSC</li>
-            <li><strong>Valor Revenda:</strong> @Model.Produto.ValorOutrosRevenda</li>
-            <li><strong>Valor Uso/Consumo:</strong> @Model.Produto.ValorOutrosUsoConsumo</li>
-            <li><strong>DIFAL:</strong> @Model.Produto.Difal</li>
+
+            @if (Model.PrecoExibir.HasValue)
+            {
+                <li><strong>Preço Exibido:</strong> @Model.PrecoExibir.Value.ToString("C")</li>
+            }
+
+            @if (Model.DifalExibir.HasValue)
+            {
+                <li><strong>DIFAL:</strong> @Model.DifalExibir.Value.ToString("C")</li>
+            }
+
+
             <li><strong>Sugestão ET:</strong> @Model.Produto.SugestaoET</li>
-            <li><strong>ID Família:</strong> @Model.Produto.IdFamilia</li>
         </ul>
     </div>
+
+    @if (Model.Familia != null)
+    {
+        <div>
+            <h3>Informações da Família</h3>
+            <ul>
+                <li><strong>Nome:</strong> @Model.Familia.Nome</li>
+                <li><strong>Imagem 1:</strong> <img src="@Model.Familia.UrlImg1" alt="Imagem 1 da Família" /></li>
+                <li><strong>Imagem 2:</strong> <img src="@Model.Familia.UrlImg2" alt="Imagem 2 da Família" /></li>
+                <li><strong>Imagem 3:</strong> <img src="@Model.Familia.UrlImg3" alt="Imagem 3 da Família" /></li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <p>Informações da família não encontradas.</p>
+    }
 }
 else
 {

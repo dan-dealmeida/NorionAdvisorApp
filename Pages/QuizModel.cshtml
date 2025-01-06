@@ -1,5 +1,8 @@
 @page
 @model NorionAdvisor.Pages.QuizModel
+@{
+    ViewData["Title"] = "Quiz";
+}
 
 <!DOCTYPE html>
 <html>
@@ -8,7 +11,8 @@
     <title>Quiz</title>
 </head>
 <body>
-    <h1>@Model.Titulo</h1>
+    <h1>Nos diga como podemos lhe ajudar!</h1>
+    <h2>@Html.Raw(Model.Titulo)</h2>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
@@ -18,7 +22,7 @@
     }
 
     <div>
-        <h2>Level: @Model.Nivel</h2>
+        @* <h2>Level: @Model.Nivel</h2> *@
 
         <form method="post">
             <div>

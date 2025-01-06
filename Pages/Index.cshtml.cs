@@ -18,22 +18,22 @@ public class IndexModel : PageModel
 
     public void OnGet()
     {
-        var connectionString = _configuration.GetConnectionString("DefaultConnection");
+        // var connectionString = _configuration.GetConnectionString("DefaultConnection");
 
-        // Log the connection string (for debugging)
-        _logger.LogInformation($"Connection string: {connectionString}");
+        // // Log the connection string (for debugging)
+        // _logger.LogInformation($"Connection string: {connectionString}");
 
-        try
-        {
-            using (var connection = new MySqlConnection(connectionString))
-            {
-                connection.Open();
-                ConnectionStatus = "Connection successful!";
-            }
-        }
-        catch (Exception ex)
-        {
-            ConnectionStatus = $"Connection failed: {ex.Message}";
-        }
+        // try
+        // {
+        //     using (var connection = new MySqlConnection(connectionString))
+        //     {
+        //         connection.Open();
+        //         ConnectionStatus = "Connection successful!";
+        //     }
+        // }
+        // catch (Exception ex)
+        // {
+        //     ConnectionStatus = $"Connection failed: {ex.Message}";
+        // }
     }
 }

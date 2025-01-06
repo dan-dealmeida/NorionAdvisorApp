@@ -29,7 +29,7 @@ namespace NorionAdvisor.Pages
             _connectionString = configuration.GetConnectionString("DefaultConnection");
             // Instanciar EmailService com base na configuração
             _emailService = new EmailService(configuration);
-            Titulo = "Tipo";
+            //Titulo = "Tipo";
         }
 
         public IActionResult OnGet()
@@ -45,7 +45,7 @@ namespace NorionAdvisor.Pages
 
             if (Nivel != 0)
             {
-                Titulo = HttpContext.Session.GetString("Titulo");
+                Titulo = HttpContext.Session.GetString("Titulo") ?? "Tipo";
             }
 
             MenuItems = GetMenuItemsByNivel(Nivel);
@@ -55,18 +55,31 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnPost(string selectedOption)
         {
-            StoreAnswerInSession(Titulo, selectedOption);
+            
             Nivel = HttpContext.Session.GetInt32("Nivel") ?? 0;
 
-            
+            if (string.IsNullOrEmpty(Titulo))
+            {
+                Titulo = HttpContext.Session.GetString("Titulo") ?? "Tipo";
+            }
 
-            Titulo = GetTextoForNivel(Nivel,selectedOption) ?? "escolha uma opção2";
+            
+            StoreAnswerInSession(Titulo, selectedOption); // store in session
+            Titulo = GetTextoForNivel(Nivel,selectedOption) ?? "escolha uma opção";
+            
 
             if (!string.IsNullOrEmpty(Titulo) && Titulo.StartsWith("#"))
             {
                 var answers = HttpContext.Session.GetString("Answers");
                 SendAnswersByEmail("sales-notifications@example.com", answers); // Replace with the recipient's email
                 string partNumber = Titulo.TrimStart('#');
+
+                if (partNumber.Equals("Outros", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Redirect to a different page for "Outros"
+                    return RedirectToPage("ContactMessage");
+                }
+
                 return RedirectToPage("SeuProduto", new { partNumber });
             }
 
@@ -123,7 +136,7 @@ namespace NorionAdvisor.Pages
         private string GetTextoForNivel(int nivel, string selectedOption)
         {
 
-            Console.WriteLine(nivel +"/ " +selectedOption);
+            //Console.WriteLine(nivel +"/ " +selectedOption);
             try
             {
                 using (var dbConnection = new MySqlConnection(_connectionString))
@@ -157,14 +170,66 @@ namespace NorionAdvisor.Pages
 
         private void SendAnswersByEmail(string email, string answers)
         {
+            // Retrieve user data from the session
+            var userData = HttpContext.Session.GetString("UserData");
+            UserModel? user = string.IsNullOrEmpty(userData)
+                ? null
+                : JsonSerializer.Deserialize<UserModel>(userData);
+
+            // Retrieve company data from the session
+            var companyData = HttpContext.Session.GetString("SelectedCompany");
+            EmpresaModel? company = string.IsNullOrEmpty(companyData)
+                ? null
+                : JsonSerializer.Deserialize<EmpresaModel>(companyData);
+
+            // Deserialize quiz answers
             var answerDict = JsonSerializer.Deserialize<Dictionary<string, string>>(answers);
-            
+
+            // Build the email body
+            var body = new System.Text.StringBuilder();
+            body.AppendLine("User Data:");
+            if (user != null)
+            {
+                body.AppendLine($"Name: {user.nome}");
+                body.AppendLine($"Email: {user.Email}");
+                body.AppendLine($"Company ID: {user.idEmpresas}");
+            }
+            else
+            {
+                body.AppendLine("No user data available.");
+            }
+
+            body.AppendLine("\nCompany Data:");
+            if (company != null)
+            {
+                body.AppendLine($"Company Name: {company.NomeEmpresa}");
+                body.AppendLine($"CNPJ: {company.CNPJ}");
+                body.AppendLine($"Estado: {company.Sigla}");
+            }
+            else
+            {
+                body.AppendLine("No company data available.");
+            }
+
+            body.AppendLine("\nQuiz Answers:");
             if (answerDict != null)
             {
-                var body = string.Join("\n", answerDict.Select(a => $"{a.Key}: {a.Value}"));
-                var subject = "Quiz Answers";
-                _emailService.SendEmail(email, subject, body); // Use EmailService to send the email
+                foreach (var answer in answerDict)
+                {
+                    body.AppendLine($"{answer.Key}: {answer.Value}");
+                }
             }
+            else
+            {
+                body.AppendLine("No quiz answers provided.");
+            }
+
+            // Define the email subject
+            var subject = "Uma nova requisição acaba de ser feita!";
+
+            // Send the email
+            _emailService.SendEmail(email, subject, body.ToString());
         }
+
     }
 }

@@ -7,5 +7,7 @@ namespace NorionAdvisor.Models
         public string CNPJ { get; set; }
         public int SemIE { get; set; }         
         public string Sigla { get; set; }
+
+        public string ?Tipo { get; set; }
     }
 }

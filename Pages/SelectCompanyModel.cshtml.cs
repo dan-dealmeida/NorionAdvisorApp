@@ -5,7 +5,7 @@ using NorionAdvisor.Models;
 using Microsoft.AspNetCore.Mvc;
 using MySql.Data.MySqlClient;
 using Dapper;
-using NorionAdvisor.Helpers; // Add reference to the helper
+using NorionAdvisor.Helpers; 
 
 namespace NorionAdvisor.Pages
 {
@@ -14,6 +14,8 @@ namespace NorionAdvisor.Pages
         public string ErrorMessage { get; set; }
         public string UserData { get; set; }
         public List<EmpresaModel> Companies { get; set; }
+
+        private string redirectTo = "/QuizModel";
 
         private readonly string _connectionString;
 
@@ -50,12 +52,6 @@ namespace NorionAdvisor.Pages
                     // Use Dapper to execute the query
                     Companies = dbConnection.Query<EmpresaModel>(query, new { idEmpresas = user?.idEmpresas }).ToList();
 
-                    // Print company data for debugging
-                    Console.WriteLine("Fetched Companies:");
-                    Companies.ForEach(company =>
-                    {
-                        Console.WriteLine(JsonSerializer.Serialize(company));
-                    });
                 }
             }
             catch (Exception ex)
@@ -88,9 +84,13 @@ namespace NorionAdvisor.Pages
                     if (selectedCompany != null)
                     {
                         // Retrieve existing data from the session
+
+                        
                         var existingJson = HttpContext.Session.GetString("SelectedCompany");
 
                         EmpresaModel companyData;
+
+                        
                         if (!string.IsNullOrEmpty(existingJson))
                         {
                             // Deserialize existing data and update it if needed
@@ -102,6 +102,13 @@ namespace NorionAdvisor.Pages
                         {
                             // No existing data, use the selected company as-is
                             companyData = selectedCompany;
+                        }
+
+                        Console.WriteLine(companyData.SemIE);
+
+                        if (companyData.Sigla!="SC" && companyData.SemIE == 0){// if IE : 0 if n IE: -1
+                            redirectTo = "/RevendaOrUso";
+
                         }
 
                         // Serialize updated or new data and store it in session
@@ -138,7 +145,7 @@ namespace NorionAdvisor.Pages
             // Console.WriteLine("Final Selected Company Data:");
             // Console.WriteLine(HttpContext.Session.GetString("SelectedCompany"));
 
-            return RedirectToPage("/QuizModel"); 
+            return RedirectToPage(redirectTo); 
         }
     }
 }
