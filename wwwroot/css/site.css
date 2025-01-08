@@ -161,9 +161,9 @@ h1 {
 }
 
 /* Estilizando listas */
-ul li, ol li {
-  color: var(--highlight-blue);  /* Cor dos itens da lista */
-}
+/* ul li, ol li {
+  color: var(--highlight-blue);  
+} */
 
 /* Estilizando <b> (negrito) */
 b {
@@ -231,4 +231,15 @@ main.pb-3 {
 
 .white-title{
   color: white;
+}
+
+.product-info li:nth-child(2) {
+  padding-bottom: 15px; /* Adds space after "Part Number" */
+}
+.part-number {
+  display: inline-block;
+  padding: 5px 10px; /* Adds padding inside the border */
+  border: 2px solid #000; /* Black border */
+  border-radius: 12px; /* Rounded corners */
+  font-weight: bold; /* Optional: makes the text bolder */
 }

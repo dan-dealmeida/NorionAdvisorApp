@@ -71,8 +71,8 @@ namespace NorionAdvisor.Pages
             if (!string.IsNullOrEmpty(Titulo) && Titulo.StartsWith("#"))
             {
                 var answers = HttpContext.Session.GetString("Answers");
-                SendAnswersByEmail("sales-notifications@example.com", answers); // Replace with the recipient's email
                 string partNumber = Titulo.TrimStart('#');
+                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber); // Replace with the recipient's email
 
                 if (partNumber.Equals("Outros", StringComparison.OrdinalIgnoreCase))
                 {
@@ -168,7 +168,7 @@ namespace NorionAdvisor.Pages
             HttpContext.Session.SetString("Answers", updatedAnswers);
         }
 
-        private void SendAnswersByEmail(string email, string answers)
+        private void SendAnswersByEmail(string email, string answers, string partNumber)
         {
             // Retrieve user data from the session
             var userData = HttpContext.Session.GetString("UserData");
@@ -218,6 +218,17 @@ namespace NorionAdvisor.Pages
                 {
                     body.AppendLine($"{answer.Key}: {answer.Value}");
                 }
+                
+            }
+            else
+            {
+                body.AppendLine("No quiz answers provided.");
+            }
+            body.AppendLine("Recomendado:");
+            if (partNumber != null)
+            {
+                body.AppendLine(partNumber);
+                
             }
             else
             {

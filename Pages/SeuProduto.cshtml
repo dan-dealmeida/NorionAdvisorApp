@@ -2,50 +2,104 @@
 @model NorionAdvisor.Pages.SeuProdutoModel
 @{
     ViewData["Title"] = "Produto Detalhes";
+     var answers = HttpContext.Session.GetString("Answers") ?? "{}";
+    var answerDict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(answers);
 }
 
-<h2>Detalhes do Produto</h2>
 
-@if (Model.Produto != null)
+@if (Model.Produto != null && Model.Familia != null)
 {
+    <div class="container my-5">
+    @* <div class="d-flex mb-4">
+        <a href="/" class="text-decoration-none text-primary">
+            <i class="fa solid fa-house "></i> Página Principal
+        </a>
+    </div> *@
+
     <div>
-        <h3>@Model.Produto.Descricao</h3>
-        <ul>
-            <li><strong>Part Number:</strong> @Model.Produto.PartNumber</li>
-
-            @if (Model.PrecoExibir.HasValue)
-            {
-                <li><strong>Preço Exibido:</strong> @Model.PrecoExibir.Value.ToString("C")</li>
-            }
-
-            @if (Model.DifalExibir.HasValue)
-            {
-                <li><strong>DIFAL:</strong> @Model.DifalExibir.Value.ToString("C")</li>
-            }
-
-
-            <li><strong>Sugestão ET:</strong> @Model.Produto.SugestaoET</li>
-        </ul>
+        <h4><b>Norion Advisor Sugere: </b> @Model.Produto?.Descricao</h4>
     </div>
 
-    @if (Model.Familia != null)
-    {
-        <div>
-            <h3>Informações da Família</h3>
-            <ul>
-                <li><strong>Nome:</strong> @Model.Familia.Nome</li>
-                <li><strong>Imagem 1:</strong> <img src="@Model.Familia.UrlImg1" alt="Imagem 1 da Família" /></li>
-                <li><strong>Imagem 2:</strong> <img src="@Model.Familia.UrlImg2" alt="Imagem 2 da Família" /></li>
-                <li><strong>Imagem 3:</strong> <img src="@Model.Familia.UrlImg3" alt="Imagem 3 da Família" /></li>
-            </ul>
+    <div class="row g-5">
+        <!-- Left Column: Images -->
+        <div class="col-md-4 text-center">
+            <div class="d-flex flex-column align-items-center">
+                <img class="img-thumbnail mb-3" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg1" alt="Imagem 1" style="width: 100%; max-width: 300px;">
+                <div class="d-flex flex-column gap-2">
+                    <img class="img-thumbnail" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg2" alt="Imagem 2" style="width: 80px; height: 80px;">
+                    <img class="img-thumbnail" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg3" alt="Imagem 3" style="width: 80px; height: 80px;">
+                    <img class="img-thumbnail" src="https://lirp.cdn-website.com/fdc698f8/dms3rep/multi/opt/Norion%2Bx1%2Bessential%2B-1920w.png" alt="Imagem 3" style="width: 80px; height: 80px;">
+
+
+                    
+
+                </div>
+            </div>
         </div>
-    }
-    else
-    {
-        <p>Informações da família não encontradas.</p>
-    }
+
+
+        <!-- Right Column: Details -->
+        <div class="col-md-8">
+            
+
+            <ul class="list-unstyled product-info" >
+                <li>Part Number:</li>
+                <li><span class="part-number">@Model.Produto?.PartNumber</span></li>
+                <li>Valor: <span >@Model.PrecoExibir?.ToString("C")</span></li>
+
+                @if (Model.DifalExibir.HasValue)
+                {
+                    <li><small>Difal: <span class="text-success">@Model.DifalExibir?.ToString("C")</span></small></li>
+                }
+                <a asp-page="./SeuProduto" asp-route-handler="DownloadSuggestionET" asp-route-partNumber="@Model.Produto?.PartNumber">Download Sugestão ET
+                <i class="fa-solid fa-file-arrow-down"></i>
+                </a>
+
+
+
+            </ul>
+            
+
+            <div class="mt-4 d-flex gap-3">
+                <button class="btn btn-primary">Saiba mais</button>
+            </div>
+            <p><small>Os valores apresentados nesta simulação são válidos para a data de sua realização. Preços e condições estão sujeitos a alterações sem aviso prévio.</small></p>
+        </div>
+
+
+        <div >
+            <div class="mb-4">
+                <h5 class="text-muted">Você selecionou:</h5>
+                <div class="d-flex flex-column ">
+                    @if (answerDict != null && answerDict.Count > 0)
+                    {
+                        foreach (var answer in answerDict)
+                        {
+                            <div >
+                                <p><strong>@Html.Raw(answer.Key)</strong> @answer.Value</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>Nenhuma seleção foi encontrada.</p>
+                    }
+                    <a href="/SelectCompanyModel" class="text-decoration-none text-primary">
+                        <i class="fa-solid fa-rotate-left icon-blue"></i> Refazer Simulação
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        
+    </div>
+</div>
+    
 }
 else
 {
     <p>Produto não encontrado.</p>
-}
+} 
+
+

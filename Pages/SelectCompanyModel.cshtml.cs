@@ -28,6 +28,7 @@ namespace NorionAdvisor.Pages
         {
             // Use the helper class to validate session and get user data
             IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
+            HttpContext.Session.SetInt32("Nivel", 0);
 
             if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
             {

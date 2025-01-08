@@ -73,7 +73,33 @@ namespace NorionAdvisor.Pages
                 DifalExibir = Produto.Difal;
             }
 
+
+           
+
             return Page();
+        }
+
+        public IActionResult OnGetDownloadSuggestionET(string partNumber)
+        {
+            if (string.IsNullOrEmpty(partNumber))
+            {
+                return NotFound("Produto não especificado.");
+            }
+
+            Produto = GetProdutoByPartNumber(partNumber);
+
+            if (Produto == null)
+            {
+                return NotFound("Produto não encontrado.");
+            }
+
+            string sugestaoET = Produto.SugestaoET ?? "Sugestão não disponível";
+            string content = $"<li>Sugestão ET: {sugestaoET}</li>";
+
+            byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
+            var stream = new MemoryStream(byteArray);
+
+            return File(stream, "text/html", "suggestion.html");
         }
 
         private Produto GetProdutoByPartNumber(string partNumber)
@@ -117,6 +143,33 @@ namespace NorionAdvisor.Pages
                 Console.WriteLine($"Erro ao carregar família: {ex.Message}");
                 return null;
             }
+        }
+
+        public string GetDriveFileId(string url)
+        {
+            var uri = new Uri(url);
+            var query = Uri.UnescapeDataString(uri.Query);
+            
+            // Check if URL is a Google Drive sharing link and extract the file ID
+            if (query.Contains("id="))
+            {
+                var id = query.Split(new string[] { "id=" }, StringSplitOptions.None)[1];
+                var ampersandIndex = id.IndexOf('&');
+                if (ampersandIndex > -1)
+                {
+                    id = id.Substring(0, ampersandIndex); // Extract the ID before the next parameter
+                }
+                return id;
+            }
+
+            // If the URL is a view URL (like the one you've provided)
+            var pathSegments = uri.AbsolutePath.Split('/');
+            if (pathSegments.Length >= 3 && pathSegments[1] == "file" && pathSegments[2] == "d")
+            {
+                return pathSegments[3]; // File ID is in the 4th segment (index 3)
+            }
+
+            return null; // Return null if no valid ID found
         }
     }
 
