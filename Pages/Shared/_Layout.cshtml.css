@@ -1,6 +1,11 @@
 ﻿/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
+
+:root {
+  --highlight-blue: #0087CD;  /* Cor azul definida para reutilização */
+}
+
 a.navbar-brand {
   white-space: normal;
   text-align: center;
@@ -39,10 +44,90 @@ button.accept-policy {
   line-height: inherit;
 }
 
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+
+
+footer {
+  background-color: #f8f9fa; /* Light gray background */
+  padding: 5px 0; /* Compact padding */
+  font-size: 14px; /* Compact font size */
+  line-height: 1.4; /* Adjusted line height */
+  border-top: 1px solid #eaeaea; /* Subtle top border */
+  position: fixed; /* Fix the footer to the bottom */
+  bottom: 0; /* Align to the bottom */
+  left: 0; /* Align to the left edge */
+  width: 100%; /* Ensure it spans the full width of the viewport */
+  z-index: 1000; /* Ensure it's above other content */
+}
+
+footer .row {
+  align-items: center; /* Center align vertically */
+  justify-content: space-between; /* Spread content horizontally */
+  margin: 0; /* Remove unnecessary margins */
+}
+
+footer a {
+  color: #007bff;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+footer a:hover {
+  color: #0056b3;
+}
+
+@media (max-width: 767px) {
+  footer .row {
+      flex-direction: column; /* Stack content vertically on small screens */
+  }
+
+  footer .col-12 {
+      margin-bottom: 5px; /* Minimal spacing between rows for small screens */
+  }
+}
+
+
+
+
+
+header {
+  background-color: #ffffff; /* Aumenta o padding do header para torná-lo mais espesso */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  /* Aumenta o padding do header */
+}
+
+/* Logo alinhado à esquerda */
+.navbar-brand {
+  padding-left: 0;  /* Remove o padding à esquerda */
+}
+
+/* Tamanho do logo */
+.navbar-brand img {
+  height: 80px;  /* Ajusta o tamanho do logo */
+}
+
+/* Itens de navegação alinhados à direita */
+.navbar-collapse {
+  justify-content: flex-end;  /* Move os itens para a direita */
+}
+
+.navbar-nav {
+  /* margin-left: 20px;  /* Espaço entre os itens */
+} 
+
+/* Estilo para os links da navbar */
+.navbar-nav .nav-link {
+  color: #333 !important;  /* Cor do texto */
+  font-weight: 500;  /* Deixa o texto mais grosso */
+}
+
+/* Efeito hover */
+.navbar-nav .nav-link:hover {
+  color: #0087CD;  /* Azul ao passar o mouse */
+}
+
+.icon-blue {
+  color: var(--highlight-blue);
+}
+.logo-large {
+  height: 80px;
+  width: auto;
 }

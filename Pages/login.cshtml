@@ -7,32 +7,41 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
-            <h1 class="text-center">Login</h1>
-            
-            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-            {
-                <div class="alert alert-danger">@Model.ErrorMessage</div>
-            }
+            <div class="content-box"> 
+                <h1 class="text-center">Login</h1>
+                
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">@Model.ErrorMessage</div>
+                }
 
-            <form method="post">
-                <div class="form-group">
-                    <label for="username">Usuário</label>
-                    <input type="text" id="username" name="Input.Username" class="form-control" />
+                 <form method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">E-mail</label>
+                        <input type="text" id="username" name="Input.Username" class="form-control" placeholder="Digite seu e-mail" required autofocus />
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Senha</label>
+                        <input type="password" id="password" name="Input.Password" class="form-control" placeholder="Digite sua senha" required />
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Entrar</button>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a asp-page="/ForgotPassword" class="text-decoration-none">Esqueceu sua senha?</a>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a asp-page="/Register" class="text-decoration-none">Primeiro acesso?</a>
+                    </div>
+                </form>
+
+                <hr class="mt-4">
+                <div class="text-center">
+                    <p class="text-muted">Precisa de ajuda? <a href="https://www.norion.ind.br/contato" class="text-decoration-none">Fale conosco</a>.</p>
                 </div>
-                <div class="form-group mt-3">
-                    <label for="password">Senha</label>
-                    <input type="password" id="password" name="Input.Password" class="form-control" />
-                </div>
-                <div class="form-group text-center mt-4">
-                    <button type="submit" class="btn btn-primary">Entrar</button>
-                </div>
-                <div class="text-center mt-3">
-                <a asp-page="/ForgotPassword">Esqueceu sua senha?</a>
-                </div>
-                <div class="text-center mt-3">
-                <a asp-page="/ForgotPassword">Primeiro acesso</a>
-                </div>
-            </form>
+
+            </div>
         </div>
     </div>
 </div>
+

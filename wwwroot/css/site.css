@@ -1,47 +1,234 @@
+/* Font and Global Styles */
+:root {
+  --highlight-blue: #0087CD;  /* Cor azul definida para reutilização */
+}
 html {
-  font-size: 14px;
-}
-
-@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap');
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
+  font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* Apple system font */
+  color: #333; /* Dark gray text for better readability */
+  line-height: 1.5;
   position: relative;
   min-height: 100%;
-  font-family: "League Spartan", sans-serif;
 }
 
 body {
   margin-bottom: 60px;
-  font-family: "League Spartan", sans-serif;
+  background-color: #f4f4f5; /* Soft background similar to Apple's */
+  color: #333; /* Dark gray text */
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Buttons */
+.btn {
+  border-radius: 10px; /* Rounded corners */
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  margin-top: 10px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
 .btn-custom {
-  background-color: transparent; /* Botão transparente */
-  border: 2px solid #258cfb; /* Borda azul */
-  color: #258cfb; /* Texto azul */
-  transition: all 0.3s ease; /* Transição suave para o hover */
+  background-color: transparent;
+  border: 2px solid #0071e3; /* Apple blue */
+  color: #0071e3; /* Apple blue text */
+  text-transform: uppercase; /* For a more refined look */
 }
 
 .btn-custom:hover {
-  background-color: #258cfb; /* Fundo azul ao passar o mouse */
-  color: white; /* Texto branco ao passar o mouse */
-  border-color: #258cfb; /* Mantém a borda azul */
+  background-color: #0071e3; /* Apple blue background on hover */
+  color: white; /* White text */
+  border-color: #0071e3;
+  box-shadow: 0 4px 6px rgba(0, 113, 227, 0.2); /* Soft shadow for depth */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);  /* Sombra mais intensa ao passar o mouse */
+  transform: translateY(-5px);
+}
+
+/* Focus and Active States */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #0071e3; /* Subtle blue glow on focus */
+}
+
+/* Input and Form Elements */
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: #aaa; /* Lighter gray placeholder text */
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.row {
+  margin-top: 30px;
+}
+
+/* Mobile Responsiveness */
+@media (min-width: 768px) {
+  html {
+    font-size: 18px; /* Slightly larger font on bigger screens */
+  }
+  .container {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+}
+
+/* General Layout Improvements */
+h1, h2 {
+  font-weight: 600;
+  color: #333;
+}
+
+p {
+  font-weight: 300;
+  color: #666;
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+.content-box-left {
+  background-color: #ffffff;  /* Fundo branco para destacar o conteúdo */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);  /* Sombra suave */
+  border-radius: 10px;  /* Bordas arredondadas */
+  padding: 30px;  /* Espaçamento interno para que o conteúdo não grude nas bordas */
+  margin-bottom: 30px;  /* Espaçamento inferior para separar de outros elementos */
+  text-align:left;  /* Centraliza o texto */
+}
+.content-box {
+  background-color: #ffffff;  /* Fundo branco para destacar o conteúdo */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);  /* Sombra suave */
+  border-radius: 10px;  /* Bordas arredondadas */
+  padding: 30px;  /* Espaçamento interno para que o conteúdo não grude nas bordas */
+  margin-bottom: 30px;  /* Espaçamento inferior para separar de outros elementos */
+  text-align:center;  /* Centraliza o texto */
+}
+
+.content-box h1, .content-box p {
+  margin-bottom: 20px;  /* Espaçamento entre os elementos dentro da box */
+}
+
+
+
+/* Content Box Styling with Enhanced Highlight */
+.content-box {
+  background-color: #ffffff;  /* Fundo branco para destacar o conteúdo */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);  /* Sombra mais pronunciada */
+  border-radius: 15px;  /* Bordas mais arredondadas */
+  padding: 40px;  /* Espaçamento interno maior para um efeito mais clean */
+  margin-bottom: 40px;  /* Espaçamento inferior maior para separar melhor os elementos */
+    /* Centraliza o texto */
+  transition: box-shadow 0.3s ease, transform 0.3s ease;  /* Transição suave */
+}
+
+/* Sombra mais forte e leve elevação ao passar o mouse */
+.content-box:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);  /* Sombra mais intensa ao passar o mouse */
+  transform: translateY(-5px);  /* Eleva o conteúdo ligeiramente */
+}
+
+/* Estilo de título e parágrafo */
+.content-box h1, .content-box p {
+  margin-bottom: 20px;  /* Espaçamento entre os elementos dentro da box */
+}
+
+.content-box h1 {
+  font-size: 2.5rem;  /* Tamanho maior para destaque */
+  font-weight: bold;  /* Negrito para maior destaque */
+}
+
+.content-box p {
+  font-size: 1.2rem;  /* Tamanho de texto mais confortável para leitura */
+}
+
+
+
+
+
+h1 {
+  color: var(--highlight-blue);  /* Cor do título */
+}
+
+/* Estilizando listas */
+ul li, ol li {
+  color: var(--highlight-blue);  /* Cor dos itens da lista */
+}
+
+/* Estilizando <b> (negrito) */
+b {
+  color: var(--highlight-blue);  /* Cor do texto em negrito */
+}
+
+/* Aplicar o tom de azul em links também, se necessário */
+a {
+  color: var(--highlight-blue);  /* Cor dos links */
+}
+
+/* Definindo estilo para links ao passar o mouse */
+a:hover {
+  color: #005c8c;  /* Tom de azul mais escuro ao passar o mouse */
+}
+
+main.pb-3 {
+  margin-top: 80px; /* Adjust value as needed */
+}
+
+
+/* Reusable Modern Button Style */
+.modern-button {
+  display: inline-block;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background-color: #007bff; /* Primary color */
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  text-decoration: none; /* For links */
+  width: 100%; /* Full width on small screens */
+  max-width: 300px; /* Limit size */
+  margin: 10px auto; /* Center buttons */
+}
+
+/* Hover and Focus Effects */
+.modern-button:hover, 
+.modern-button:focus {
+  background-color: #0056b3;
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* Active State */
+.modern-button:active {
+  background-color: #004494;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transform: translateY(0);
+}
+
+/* Responsive Adjustments */
+@media (min-width: 600px) {
+  .modern-button {
+      width: auto;
+      margin: 10px;
+  }
+}
+
+.white-title{
+  color: white;
 }

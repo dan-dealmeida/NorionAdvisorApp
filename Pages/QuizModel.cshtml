@@ -11,7 +11,10 @@
     <title>Quiz</title>
 </head>
 <body>
-    <h1>Nos diga como podemos lhe ajudar!</h1>
+    <h4><b>Passo 2:</b> Identificação de Necessidades</h4>
+
+    <div class="content-box">
+        
     <h2>@Html.Raw(Model.Titulo)</h2>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
@@ -28,10 +31,13 @@
             <div>
                 @foreach (var item in Model.MenuItems)
                 {
-                    <button type="submit" name="selectedOption" value="@item.Nome">@item.Nome</button>
+                    <button class="modern-button" type="submit" name="selectedOption" value="@item.Nome">@item.Nome</button>
                 }
             </div>
         </form>
+    </div>
+
+    
     </div>
 </body>
 </html>

@@ -1,38 +1,40 @@
 @page
 @model NorionAdvisor.Pages.SelectCompanyModel
 @{
-    ViewData["Title"] = "Select Company";
+    ViewData["Title"] = "Escolha a Empresa";
 }
 
-<h2>Select Company</h2>
+<h4><b>Passo 1:</b> Escolha a empresa para continuar</h4>
 
 @if (!string.IsNullOrEmpty(Model.UserData))
 {
-    <p><strong>User Info:</strong></p>
+    <p><strong>Informações do Usuário:</strong></p>
     <p>@Model.UserData</p>
 
     @if (Model.Companies != null && Model.Companies.Any())
     {
-        <h3>Select a Company</h3>
+        <div class="content-box">
+        <h3>Selecione o CNPJ da Empresa</h3>
         <form method="post">
             <div class="form-group">
-                <label for="company">Choose your company:</label>
+                <label for="company">Escolha o CNPJ sob o qual realizará a compra:</label>
                 <select id="company" name="company" class="form-control">
                     @foreach (var company in Model.Companies)
                     {
-                        <option value="@company.CNPJ">@company.NomeEmpresa (@company.Sigla)</option>
+                        <option value="@company.CNPJ">@company.CNPJ - @company.NomeEmpresa (@company.Sigla)</option>
                     }
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="submit" class="btn btn-primary">Confirmar</button>
         </form>
+        </div>
     }
     else
     {
-        <p>No companies found for this user.</p>
+        <p>Não encontramos empresas associadas ao seu perfil.</p>
     }
 }
 else
 {
-    <p>No user data found. Please log in again.</p>
+    <p>Não encontramos suas informações de usuário. Por favor, faça login novamente.</p>
 }
