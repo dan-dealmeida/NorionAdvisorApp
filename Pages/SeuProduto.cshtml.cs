@@ -4,6 +4,7 @@ using Dapper;
 using NorionAdvisor.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Mvc;
+using NorionAdvisor.Helpers;
 
 namespace NorionAdvisor.Pages
 {
@@ -22,84 +23,115 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnGet(string partNumber)
         {
-            if (string.IsNullOrEmpty(partNumber))
+
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
+            HttpContext.Session.SetInt32("Nivel", 0);
+
+            if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
             {
-                return NotFound("Produto não especificado.");
+                return sessionResult;
             }
-
-            Produto = GetProdutoByPartNumber(partNumber);
-
-            if (Produto == null)
+            try
             {
-                return NotFound("Produto não encontrado.");
-            }
-
-            Familia = GetFamiliaById(Produto.IdFamilia);
-
-            if (Familia == null)
-            {
-                return NotFound("Família do produto não encontrada.");
-            }
-
-            // Recuperar o valor de "revenda" da sessão
-            int? revenda = HttpContext.Session.GetInt32("UserChoice");
-
-            var companyData = HttpContext.Session.GetString("SelectedCompany");
-            EmpresaModel? company = string.IsNullOrEmpty(companyData)
-                ? null
-                : System.Text.Json.JsonSerializer.Deserialize<EmpresaModel>(companyData);
-
-            string sigla = company.Sigla;
-
-            // Determinar preço e DIFAL a exibir
-            if (revenda == null)
-            {
-                if (sigla == "SC")
+                if (string.IsNullOrEmpty(partNumber))
                 {
-                    PrecoExibir = Produto.ValorSC;
+                    return RedirectToPage("/Error", new { message = "Produto não especificado." });
                 }
-                else
+
+                Produto = GetProdutoByPartNumber(partNumber);
+
+                if (Produto == null)
                 {
-                    PrecoExibir = Produto.ValorOutrosUsoConsumo + Produto.Difal;
+                    return RedirectToPage("/Error", new { message = "Produto não encontrado." });
                 }
+
+                Familia = GetFamiliaById(Produto.IdFamilia);
+                if (Familia != null)
+                {
+                    Console.WriteLine($"URL 1: {Familia.IdFamilia}");
+                    Console.WriteLine($"URL 1: {Familia.UrlImg1}");
+                    Console.WriteLine($"URL 2: {Familia.UrlImg2}");
+                    Console.WriteLine($"URL 3: {Familia.UrlImg3}");
+                }
+
+                if (Familia == null)
+                {
+                    return RedirectToPage("/Error", new { message = "Família do produto não encontrada." });
+                }
+
+                // Recuperar o valor de "revenda" da sessão
+                int? revenda = HttpContext.Session.GetInt32("UserChoice");
+
+                var companyData = HttpContext.Session.GetString("SelectedCompany");
+                EmpresaModel? company = string.IsNullOrEmpty(companyData)
+                    ? null
+                    : System.Text.Json.JsonSerializer.Deserialize<EmpresaModel>(companyData);
+
+                string sigla = company?.Sigla;
+
+                // Determinar preço e DIFAL a exibir
+                if (revenda == null)
+                {
+                    if (sigla == "SC")
+                    {
+                        PrecoExibir = Produto.ValorSC;
+                    }
+                    else
+                    {
+                        PrecoExibir = Produto.ValorOutrosUsoConsumo + Produto.Difal;
+                    }
+                }
+                else if (revenda == 1)
+                {
+                    PrecoExibir = Produto.ValorOutrosRevenda;
+                }
+                else if (revenda == 0)
+                {
+                    PrecoExibir = Produto.ValorOutrosUsoConsumo;
+                    DifalExibir = Produto.Difal;
+                }
+
+                
+
+
+                return Page();
             }
-            else if (revenda == 1)
+            catch (Exception ex)
             {
-                PrecoExibir = Produto.ValorOutrosRevenda;
+                Console.WriteLine($"Error in OnGet: {ex.Message}");
+                return RedirectToPage("/Error", new { message = "Ocorreu um erro ao processar sua solicitação." });
             }
-            else if (revenda == 0)
-            {
-                PrecoExibir = Produto.ValorOutrosUsoConsumo;
-                DifalExibir = Produto.Difal;
-            }
-
-
-           
-
-            return Page();
         }
 
         public IActionResult OnGetDownloadSuggestionET(string partNumber)
         {
-            if (string.IsNullOrEmpty(partNumber))
+            try
             {
-                return NotFound("Produto não especificado.");
+                if (string.IsNullOrEmpty(partNumber))
+                {
+                    return RedirectToPage("/Error", new { message = "Produto não especificado." });
+                }
+
+                Produto = GetProdutoByPartNumber(partNumber);
+
+                if (Produto == null)
+                {
+                    return RedirectToPage("/Error", new { message = "Produto não encontrado." });
+                }
+
+                string sugestaoET = Produto.SugestaoET ?? "Sugestão não disponível";
+                string content = $"<li>Sugestão ET: {sugestaoET}</li>";
+
+                byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
+                var stream = new MemoryStream(byteArray);
+
+                return File(stream, "text/html", "suggestion.html");
             }
-
-            Produto = GetProdutoByPartNumber(partNumber);
-
-            if (Produto == null)
+            catch (Exception ex)
             {
-                return NotFound("Produto não encontrado.");
+                Console.WriteLine($"Error in OnGetDownloadSuggestionET: {ex.Message}");
+                return RedirectToPage("/Error", new { message = "Ocorreu um erro ao baixar a sugestão ET." });
             }
-
-            string sugestaoET = Produto.SugestaoET ?? "Sugestão não disponível";
-            string content = $"<li>Sugestão ET: {sugestaoET}</li>";
-
-            byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
-            var stream = new MemoryStream(byteArray);
-
-            return File(stream, "text/html", "suggestion.html");
         }
 
         private Produto GetProdutoByPartNumber(string partNumber)
@@ -109,8 +141,6 @@ namespace NorionAdvisor.Pages
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
-
-                    // Fetch product details based on partnumber
                     string query = "SELECT * FROM norion.produto WHERE partnumber LIKE CONCAT('%', @partnumber, '%')";
                     return dbConnection.QuerySingleOrDefault<Produto>(query, new { partNumber });
                 }
@@ -129,13 +159,24 @@ namespace NorionAdvisor.Pages
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
-
-                    // Fetch family details based on idfamilia
                     string query = @"
-                        SELECT nome, url_img1, url_img2, url_img3 
+                        SELECT idfamilias AS IdFamilia, 
+                            nome AS Nome, 
+                            url_img1 AS UrlImg1, 
+                            url_img2 AS UrlImg2, 
+                            url_img3 AS UrlImg3 
                         FROM norion.familia 
                         WHERE idfamilias = @IdFamilia";
-                    return dbConnection.QuerySingleOrDefault<Familia>(query, new { IdFamilia = idFamilia });
+                    var familia = dbConnection.QuerySingleOrDefault<Familia>(query, new { IdFamilia = idFamilia });
+
+                    if (familia != null)
+                    {
+                        familia.UrlImg1 = ConvertToDirectImageUrl(familia.UrlImg1);
+                        familia.UrlImg2 = ConvertToDirectImageUrl(familia.UrlImg2);
+                        familia.UrlImg3 = ConvertToDirectImageUrl(familia.UrlImg3);
+                    }
+
+                    return familia;
                 }
             }
             catch (Exception ex)
@@ -145,32 +186,22 @@ namespace NorionAdvisor.Pages
             }
         }
 
-        public string GetDriveFileId(string url)
+
+        private string ConvertToDirectImageUrl(string url)
         {
-            var uri = new Uri(url);
-            var query = Uri.UnescapeDataString(uri.Query);
-            
-            // Check if URL is a Google Drive sharing link and extract the file ID
-            if (query.Contains("id="))
+            if (string.IsNullOrEmpty(url)) return url;
+
+            const string googleDrivePrefix = "https://drive.google.com/file/d/";
+            const string googleDriveSuffix = "/view";
+
+            if (url.StartsWith(googleDrivePrefix) && url.Contains(googleDriveSuffix))
             {
-                var id = query.Split(new string[] { "id=" }, StringSplitOptions.None)[1];
-                var ampersandIndex = id.IndexOf('&');
-                if (ampersandIndex > -1)
-                {
-                    id = id.Substring(0, ampersandIndex); // Extract the ID before the next parameter
-                }
-                return id;
+                var fileId = url.Replace(googleDrivePrefix, "").Split('/')[0];
+                return $"https://drive.google.com/thumbnail?id={fileId}";
             }
 
-            // If the URL is a view URL (like the one you've provided)
-            var pathSegments = uri.AbsolutePath.Split('/');
-            if (pathSegments.Length >= 3 && pathSegments[1] == "file" && pathSegments[2] == "d")
-            {
-                return pathSegments[3]; // File ID is in the 4th segment (index 3)
-            }
-
-            return null; // Return null if no valid ID found
+            return url; // Return the original URL if it's not a Google Drive file link
         }
-    }
 
+    }
 }

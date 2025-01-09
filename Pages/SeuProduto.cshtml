@@ -10,36 +10,77 @@
 @if (Model.Produto != null && Model.Familia != null)
 {
     <div class="container my-5">
-    @* <div class="d-flex mb-4">
+    <div class="d-flex mb-4">
         <a href="/" class="text-decoration-none text-primary">
             <i class="fa solid fa-house "></i> Página Principal
         </a>
-    </div> *@
+    </div>
 
     <div>
-        <h4><b>Norion Advisor Sugere: </b> @Model.Produto?.Descricao</h4>
+        <h5>Norion Advisor Sugere: </h5>
+        <h4><b>@Model.Produto?.Descricao</b></h4>
     </div>
 
     <div class="row g-5">
         <!-- Left Column: Images -->
-        <div class="col-md-4 text-center">
+        <div class="col-md-1">
+            <!-- Thumbnails for navigation (smaller images) -->
+                <div class="d-flex flex-column gap-2 mt-3">
+                    <img class="img-thumbnail" src="@Model.Familia.UrlImg1" alt="Imagem 1" style="width: 80px; height: 80px;">
+                    <img class="img-thumbnail" src="@Model.Familia.UrlImg2" alt="Imagem 2" style="width: 80px; height: 80px;">
+                    <img class="img-thumbnail" src="@Model.Familia.UrlImg3" alt="Imagem 3" style="width: 80px; height: 80px;">
+                </div>
+
+        </div>
+        
+        <div class="col-md-5 text-center">
             <div class="d-flex flex-column align-items-center">
-                <img class="img-thumbnail mb-3" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg1" alt="Imagem 1" style="width: 100%; max-width: 300px;">
-                <div class="d-flex flex-column gap-2">
-                    <img class="img-thumbnail" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg2" alt="Imagem 2" style="width: 80px; height: 80px;">
-                    <img class="img-thumbnail" src="https://drive.google.com/uc?export=view&id=@Model.Familia.UrlImg3" alt="Imagem 3" style="width: 80px; height: 80px;">
-                    <img class="img-thumbnail" src="https://lirp.cdn-website.com/fdc698f8/dms3rep/multi/opt/Norion%2Bx1%2Bessential%2B-1920w.png" alt="Imagem 3" style="width: 80px; height: 80px;">
+                    <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="@Model.Familia.UrlImg1" class="d-block w-100" alt="Imagem 1" style="height: 400px; object-fit: cover;">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="@Model.Familia.UrlImg2" class="d-block w-100" alt="Imagem 22" style="height: 400px; object-fit: cover;">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="@Model.Familia.UrlImg3" class="d-block w-100" alt="Imagem 3" style="height: 400px; object-fit: cover;">
+                    </div>
 
-
+                    <div class="carousel-item">
+                        <img src=" https://drive.google.com/drive-viewer/AKGpihb1kge4GwEQ1zDC7LpgHpjUSqKNOmLEnS8W7n7LI81x4c1-so0pfyh3e1vBxY8RgTz8u8KZC8ojhqS8rC2bOvfiK8MDAruKOw=s1600-rw-v1" class="d-block w-100" alt="Imagem 4" style="height: 400px; object-fit: cover;">
+                        
+                    </div>
                     
 
+                   
+                    <div class="carousel-item">
+                        <img src="https://drive.google.com/file/d/13CZDrZWbKsi-POJ2w_eSyWWA4gOo0P4O" class="d-block w-100" alt="Imagem 5" style="height: 400px; object-fit: cover;">
+                    </div>
+
+                    
                 </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+
+                
             </div>
         </div>
 
+        
+
+        
+
 
         <!-- Right Column: Details -->
-        <div class="col-md-8">
+        <div class="col-md-4">
             
 
             <ul class="list-unstyled product-info" >
@@ -56,19 +97,29 @@
                 </a>
 
 
+                
+
+
 
             </ul>
             
 
-            <div class="mt-4 d-flex gap-3">
+            @* <div class="mt-4 d-flex gap-3">
                 <button class="btn btn-primary">Saiba mais</button>
-            </div>
+            </div> *@
             <p><small>Os valores apresentados nesta simulação são válidos para a data de sua realização. Preços e condições estão sujeitos a alterações sem aviso prévio.</small></p>
         </div>
 
 
-        <div >
-            <div class="mb-4">
+        
+
+        
+    </div>
+
+
+    <div class="row g-5">
+
+        <div class="col-md-4" >
                 <h5 class="text-muted">Você selecionou:</h5>
                 <div class="d-flex flex-column ">
                     @if (answerDict != null && answerDict.Count > 0)
@@ -88,11 +139,10 @@
                         <i class="fa-solid fa-rotate-left icon-blue"></i> Refazer Simulação
                     </a>
                 </div>
-            </div>
 
         </div>
 
-        
+
     </div>
 </div>
     
