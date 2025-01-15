@@ -66,7 +66,7 @@ namespace NorionAdvisor.Pages
                         Console.WriteLine("User Data JSON:");
                         Console.WriteLine(json);
 
-                        return RedirectToPage("/SelectCompanyModel", new { idEmpresas = user.idEmpresas });
+                        return RedirectToPage("/SelectCompanyModel");
                     }
                     else
                     {

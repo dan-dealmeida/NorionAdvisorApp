@@ -19,6 +19,14 @@
     <div>
         <h5>Norion Advisor Sugere: </h5>
         <h4><b>@Model.Produto?.Descricao</b></h4>
+        @if (!string.IsNullOrEmpty(Model.IdProjeto))
+        {
+            <p><strong>Código de Referência:</strong> @Model.IdProjeto</p>
+        }
+        else
+        {
+            <p><em>ID do Projeto não disponível.</em></p>
+        }
     </div>
 
     <div class="row g-5">
@@ -80,7 +88,7 @@
 
 
         <!-- Right Column: Details -->
-        <div class="col-md-4">
+        <div class="col-md-6">
             
 
             <ul class="list-unstyled product-info" >
@@ -92,7 +100,7 @@
                 {
                     <li><small>Difal: <span class="text-success">@Model.DifalExibir?.ToString("C")</span></small></li>
                 }
-                <a asp-page="./SeuProduto" asp-route-handler="DownloadSuggestionET" asp-route-partNumber="@Model.Produto?.PartNumber">Download Sugestão ET
+                <a asp-page="./SeuProduto" asp-route-handler="DownloadSuggestionET" asp-route-partNumber="@Model.Produto?.PartNumber">Download TR
                 <i class="fa-solid fa-file-arrow-down"></i>
                 </a>
 
@@ -107,7 +115,7 @@
             @* <div class="mt-4 d-flex gap-3">
                 <button class="btn btn-primary">Saiba mais</button>
             </div> *@
-            <p><small>Os valores apresentados nesta simulação são válidos para a data de sua realização. Preços e condições estão sujeitos a alterações sem aviso prévio.</small></p>
+            <p><small>Os valores informados nesta simulação são apenas estimativas e são válidos exclusivamente para a data em que foram gerados. Preços e condições podem sofrer alterações sem aviso prévio. Para garantir informações atualizadas e personalizadas, recomendamos consultar um de nossos consultores comerciais da Norion.</small></p>
         </div>
 
 

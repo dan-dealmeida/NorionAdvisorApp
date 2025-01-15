@@ -15,7 +15,7 @@ namespace NorionAdvisor.Pages
         public string UserData { get; set; }
         public List<EmpresaModel> Companies { get; set; }
 
-        private string redirectTo = "/QuizModel";
+        private string redirectTo = "/ProjectDetailsModel";
 
         private readonly string _connectionString;
 

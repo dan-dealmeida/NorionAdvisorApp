@@ -1,5 +1,5 @@
 namespace NorionAdvisor.Models{
-    public class Produto
+    public class ProdutoModel
     {
         public int IdProduto { get; set; }
         public string PartNumber { get; set; }

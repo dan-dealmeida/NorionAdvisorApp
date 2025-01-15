@@ -12,7 +12,7 @@ namespace NorionAdvisor.Pages
             HttpContext.Session.SetInt32("UserChoice", choice);
 
             // Redirect to the next page
-            return RedirectToPage("/QuizModel"); // Replace with your actual next page
+            return RedirectToPage("/ProjectDetailsModel"); // Replace with your actual next page
         }
     }
 }

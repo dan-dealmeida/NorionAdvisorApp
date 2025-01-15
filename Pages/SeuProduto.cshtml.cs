@@ -5,16 +5,18 @@ using NorionAdvisor.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using NorionAdvisor.Helpers;
+using System.Text.Json;
 
 namespace NorionAdvisor.Pages
 {
     public class SeuProdutoModel : PageModel
     {
         private readonly string _connectionString;
-        public Produto Produto { get; set; }
+        public ProdutoModel Produto { get; set; }
         public Familia Familia { get; set; }
         public decimal? PrecoExibir { get; set; }
         public decimal? DifalExibir { get; set; }
+        public string? IdProjeto { get; set; } 
 
         public SeuProdutoModel(IConfiguration configuration)
         {
@@ -27,10 +29,10 @@ namespace NorionAdvisor.Pages
             IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
             HttpContext.Session.SetInt32("Nivel", 0);
 
-            if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
-            {
-                return sessionResult;
-            }
+            // if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
+            // {
+            //     return sessionResult;
+            // }
             try
             {
                 if (string.IsNullOrEmpty(partNumber))
@@ -91,7 +93,13 @@ namespace NorionAdvisor.Pages
                     DifalExibir = Produto.Difal;
                 }
 
-                
+                 // Example of retrieving IdProjeto from the session
+                var projectData = HttpContext.Session.GetString("ProjectData");
+                var project = !string.IsNullOrEmpty(projectData)
+                    ? JsonSerializer.Deserialize<ProjetoModel>(projectData)
+                    : null;
+
+                IdProjeto = project?.IdProjeto; // Assign the IdProjeto value
 
 
                 return Page();
@@ -125,16 +133,16 @@ namespace NorionAdvisor.Pages
                 byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
                 var stream = new MemoryStream(byteArray);
 
-                return File(stream, "text/html", "suggestion.html");
+                return File(stream, "text/html", IdProjeto+"suggestion.html");
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in OnGetDownloadSuggestionET: {ex.Message}");
-                return RedirectToPage("/Error", new { message = "Ocorreu um erro ao baixar a sugestão ET." });
+                return RedirectToPage("/Error", new { message = "Ocorreu um erro ao baixar o TR." });
             }
         }
 
-        private Produto GetProdutoByPartNumber(string partNumber)
+        private ProdutoModel GetProdutoByPartNumber(string partNumber)
         {
             try
             {
@@ -142,7 +150,7 @@ namespace NorionAdvisor.Pages
                 {
                     dbConnection.Open();
                     string query = "SELECT * FROM norion.produto WHERE partnumber LIKE CONCAT('%', @partnumber, '%')";
-                    return dbConnection.QuerySingleOrDefault<Produto>(query, new { partNumber });
+                    return dbConnection.QuerySingleOrDefault<ProdutoModel>(query, new { partNumber });
                 }
             }
             catch (Exception ex)

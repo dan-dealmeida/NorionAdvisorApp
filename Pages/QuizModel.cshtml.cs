@@ -182,6 +182,12 @@ namespace NorionAdvisor.Pages
                 ? null
                 : JsonSerializer.Deserialize<EmpresaModel>(companyData);
 
+            // Retrieve project data from the session
+            var projectDataJson = HttpContext.Session.GetString("ProjectData");
+            ProjetoModel? projectData = string.IsNullOrEmpty(projectDataJson)
+                ? null
+                : JsonSerializer.Deserialize<ProjetoModel>(projectDataJson);
+
             // Deserialize quiz answers
             var answerDict = JsonSerializer.Deserialize<Dictionary<string, string>>(answers);
 
@@ -211,6 +217,18 @@ namespace NorionAdvisor.Pages
                 body.AppendLine("No company data available.");
             }
 
+            body.AppendLine("\nProject Data:");
+            if (projectData != null)
+            {
+                body.AppendLine($"Project ID: {projectData.IdProjeto}");
+                body.AppendLine($"Project Name: {projectData.NomeProjeto}");
+                body.AppendLine($"Client CNPJ: {projectData.CnpjCliente}");
+            }
+            else
+            {
+                body.AppendLine("No project data available.");
+            }
+
             body.AppendLine("\nQuiz Answers:");
             if (answerDict != null)
             {
@@ -218,21 +236,20 @@ namespace NorionAdvisor.Pages
                 {
                     body.AppendLine($"{answer.Key}: {answer.Value}");
                 }
-                
             }
             else
             {
                 body.AppendLine("No quiz answers provided.");
             }
-            body.AppendLine("Recomendado:");
-            if (partNumber != null)
+
+            body.AppendLine("\nRecomendado:");
+            if (!string.IsNullOrEmpty(partNumber))
             {
                 body.AppendLine(partNumber);
-                
             }
             else
             {
-                body.AppendLine("No quiz answers provided.");
+                body.AppendLine("No recommendations provided.");
             }
 
             // Define the email subject
@@ -241,6 +258,7 @@ namespace NorionAdvisor.Pages
             // Send the email
             _emailService.SendEmail(email, subject, body.ToString());
         }
+
 
     }
 }
