@@ -102,6 +102,30 @@ namespace NorionAdvisor.Pages
                 IdProjeto = project?.IdProjeto; // Assign the IdProjeto value
 
 
+
+
+                // Insert into database
+                // using (var dbConnection = new MySqlConnection(_connectionString))
+                // {
+                //     dbConnection.Open();
+
+                //     string query = @"
+                //         INSERT INTO norion.advisor_result (project_ID, ID_usuario, ID_CNPJ, ID_produto, data_busca)
+                //         VALUES (@ProjectID, @UserID, @CNPJ, @ProductID, @Date)";
+
+                //     var parameters = new
+                //     {
+                //         ProjectID = IdProjeto,
+                //         UserID = user?.idPessoas, // Assuming `idPessoas` is the user ID
+                //         CNPJ = company.CNPJ,
+                //         ProductID = Produto?.IdProduto, // Assuming `IdProduto` is the product ID
+                //         Date = DateTime.Now // Set the current date
+                //     };
+
+                //     dbConnection.Execute(query, parameters);
+                // }
+
+
                 return Page();
             }
             catch (Exception ex)
