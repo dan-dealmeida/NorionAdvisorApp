@@ -76,11 +76,12 @@ namespace NorionAdvisor.Pages
 
                     // Fetch the selected company based on the CNPJ
                     string query = @"
-                        SELECT NomeEmpresa, CNPJ, `semIE?` AS SemIE, sigla 
+                        SELECT NomeEmpresa, CNPJ, `semIE?` AS SemIE, sigla, ID_CNPJ 
                         FROM empresa 
                         WHERE CNPJ = @CNPJ";
 
                     var selectedCompany = dbConnection.QuerySingleOrDefault<EmpresaModel>(query, new { CNPJ = company });
+
 
                     if (selectedCompany != null)
                     {

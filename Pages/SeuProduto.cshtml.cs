@@ -16,7 +16,7 @@ namespace NorionAdvisor.Pages
         public Familia Familia { get; set; }
         public decimal? PrecoExibir { get; set; }
         public decimal? DifalExibir { get; set; }
-        public string? IdProjeto { get; set; } 
+        public string? IdProjeto { get; set; }
 
         public SeuProdutoModel(IConfiguration configuration)
         {
@@ -48,14 +48,7 @@ namespace NorionAdvisor.Pages
                 }
 
                 Familia = GetFamiliaById(Produto.IdFamilia);
-                if (Familia != null)
-                {
-                    Console.WriteLine($"URL 1: {Familia.IdFamilia}");
-                    Console.WriteLine($"URL 1: {Familia.UrlImg1}");
-                    Console.WriteLine($"URL 2: {Familia.UrlImg2}");
-                    Console.WriteLine($"URL 3: {Familia.UrlImg3}");
-                }
-
+                
                 if (Familia == null)
                 {
                     return RedirectToPage("/Error", new { message = "Família do produto não encontrada." });
@@ -70,6 +63,7 @@ namespace NorionAdvisor.Pages
                     : System.Text.Json.JsonSerializer.Deserialize<EmpresaModel>(companyData);
 
                 string sigla = company?.Sigla;
+
 
                 // Determinar preço e DIFAL a exibir
                 if (revenda == null)
@@ -92,8 +86,9 @@ namespace NorionAdvisor.Pages
                     PrecoExibir = Produto.ValorOutrosUsoConsumo;
                     DifalExibir = Produto.Difal;
                 }
+                
 
-                 // Example of retrieving IdProjeto from the session
+                // Example of retrieving IdProjeto from the session
                 var projectData = HttpContext.Session.GetString("ProjectData");
                 var project = !string.IsNullOrEmpty(projectData)
                     ? JsonSerializer.Deserialize<ProjetoModel>(projectData)
@@ -105,25 +100,25 @@ namespace NorionAdvisor.Pages
 
 
                 // Insert into database
-                // using (var dbConnection = new MySqlConnection(_connectionString))
-                // {
-                //     dbConnection.Open();
+                using (var dbConnection = new MySqlConnection(_connectionString))
+                {
+                    dbConnection.Open();
 
-                //     string query = @"
-                //         INSERT INTO norion.advisor_result (project_ID, ID_usuario, ID_CNPJ, ID_produto, data_busca)
-                //         VALUES (@ProjectID, @UserID, @CNPJ, @ProductID, @Date)";
+                    string query = @"
+                        INSERT INTO norion.advisor_result (project_ID, ID_usuario, ID_CNPJ, ID_produto, data_busca)
+                        VALUES (@ProjectID, @UserID, @CNPJ, @ProductID, @Date)";
 
-                //     var parameters = new
-                //     {
-                //         ProjectID = IdProjeto,
-                //         UserID = user?.idPessoas, // Assuming `idPessoas` is the user ID
-                //         CNPJ = company.CNPJ,
-                //         ProductID = Produto?.IdProduto, // Assuming `IdProduto` is the product ID
-                //         Date = DateTime.Now // Set the current date
-                //     };
+                    var parameters = new
+                    {
+                        ProjectID = IdProjeto,
+                        UserID = user?.idPessoas, // Assuming `idPessoas` is the user ID
+                        CNPJ = company.ID_CNPJ,
+                        ProductID = Produto.IdProdutos, // Assuming `IdProduto` is the product ID
+                        Date = DateTime.Now // Set the current date
+                    };
 
-                //     dbConnection.Execute(query, parameters);
-                // }
+                    dbConnection.Execute(query, parameters);
+                }
 
 
                 return Page();
@@ -134,6 +129,8 @@ namespace NorionAdvisor.Pages
                 return RedirectToPage("/Error", new { message = "Ocorreu um erro ao processar sua solicitação." });
             }
         }
+
+
 
         public IActionResult OnGetDownloadSuggestionET(string partNumber)
         {
@@ -157,7 +154,7 @@ namespace NorionAdvisor.Pages
                 byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
                 var stream = new MemoryStream(byteArray);
 
-                return File(stream, "text/html", IdProjeto+"suggestion.html");
+                return File(stream, "text/html", IdProjeto + "suggestion.html");
             }
             catch (Exception ex)
             {
@@ -166,6 +163,8 @@ namespace NorionAdvisor.Pages
             }
         }
 
+
+
         private ProdutoModel GetProdutoByPartNumber(string partNumber)
         {
             try
@@ -173,16 +172,31 @@ namespace NorionAdvisor.Pages
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
-                    string query = "SELECT * FROM norion.produto WHERE partnumber LIKE CONCAT('%', @partnumber, '%')";
-                    return dbConnection.QuerySingleOrDefault<ProdutoModel>(query, new { partNumber });
+
+                    string query = "SELECT * FROM norion.produto WHERE PartNumber = @PartNumber";
+
+                    var produto = dbConnection.QuerySingleOrDefault<ProdutoModel>(query, new { partNumber });
+
+                    // Log the result to debug
+                    if (produto != null)
+                    {
+                        Console.WriteLine($"Fetched Produto: {JsonSerializer.Serialize(produto)}");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Produto not found.");
+                    }
+
+                    return produto;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erro ao carregar produto: {ex.Message}");
+                Console.WriteLine($"Error retrieving product: {ex.Message}");
                 return null;
             }
         }
+
 
         private Familia GetFamiliaById(int idFamilia)
         {
@@ -234,6 +248,7 @@ namespace NorionAdvisor.Pages
 
             return url; // Return the original URL if it's not a Google Drive file link
         }
+
 
     }
 }
