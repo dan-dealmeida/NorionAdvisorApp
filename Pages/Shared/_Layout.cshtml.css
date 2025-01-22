@@ -4,6 +4,7 @@ for details on configuring this project to bundle and minify static web assets. 
 
 :root {
   --highlight-blue: #0087CD;  /* Cor azul definida para reutilização */
+  --text-color: #44505F; /* Defining the primary text color */
 }
 
 a.navbar-brand {
@@ -13,13 +14,13 @@ a.navbar-brand {
 }
 
 a {
-  color: #0077cc;
+  color: var(--text-color);
 }
 
 .btn-primary {
   color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+  background-color: red;
+  border-color: #0087CD;
 }
 
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
@@ -44,8 +45,6 @@ button.accept-policy {
   line-height: inherit;
 }
 
-
-
 footer {
   background-color: #f8f9fa; /* Light gray background */
   padding: 5px 0; /* Compact padding */
@@ -66,7 +65,7 @@ footer .row {
 }
 
 footer a {
-  color: #007bff;
+  color: var(--text-color);
   text-decoration: none;
   transition: color 0.3s ease;
 }
@@ -84,10 +83,6 @@ footer a:hover {
       margin-bottom: 5px; /* Minimal spacing between rows for small screens */
   }
 }
-
-
-
-
 
 header {
   background-color: #ffffff; /* Aumenta o padding do header para torná-lo mais espesso */
@@ -115,7 +110,7 @@ header {
 
 /* Estilo para os links da navbar */
 .navbar-nav .nav-link {
-  color: #333 !important;  /* Cor do texto */
+  color: var(--text-color) !important;  /* Cor do texto */
   font-weight: 500;  /* Deixa o texto mais grosso */
 }
 
@@ -127,6 +122,7 @@ header {
 .icon-blue {
   color: var(--highlight-blue);
 }
+
 .logo-large {
   height: 80px;
   width: auto;

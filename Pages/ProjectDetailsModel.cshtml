@@ -11,15 +11,15 @@
         <form method="post">
             <div class="form-group">
                 <label for="projectName">Nome do Projeto:</label>
-                <input type="text" id="projectName" name="projectName" class="form-control" placeholder="Digite o nome do projeto" required />
+                <input type="text" id="projectName" name="projectName" class="form-control" placeholder="Digite o nome do projeto" required  oninvalid="this.setCustomValidity('Por favor Preencha o campo') "oninput="setCustomValidity('')"/>
             </div>
 
             <div class="form-group">
                 <label for="cnpj">CNPJ do Cliente Final:</label>
-                <input type="text" id="cnpj" name="cnpj" class="form-control" placeholder="Digite o CNPJ do cliente final" required />
+                <input type="text" id="cnpj" name="cnpj" class="form-control" placeholder="Digite o CNPJ do cliente final" required oninvalid="this.setCustomValidity('Por favor Preencha o campo') "oninput="setCustomValidity('')"/>
             </div>
 
-            <button type="submit" class="btn btn-primary">Confirmar</button>
+            <button type="submit" class="btn btn-custom">Confirmar</button>
         </form>
 </div>
 

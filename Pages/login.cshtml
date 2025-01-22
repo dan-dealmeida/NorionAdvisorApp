@@ -18,14 +18,14 @@
                  <form method="post">
                     <div class="mb-3">
                         <label for="username" class="form-label">E-mail</label>
-                        <input type="text" id="username" name="Input.Username" class="form-control" placeholder="Digite seu e-mail" required autofocus />
+                        <input type="text" id="username" name="Input.Username" class="form-control" placeholder="Digite seu e-mail" required autofocus  oninvalid="this.setCustomValidity('Utilize um e-mail válido') "oninput="setCustomValidity('')" >
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Senha</label>
-                        <input type="password" id="password" name="Input.Password" class="form-control" placeholder="Digite sua senha" required />
+                        <input type="password" id="password" name="Input.Password" class="form-control" placeholder="Digite sua senha" required  oninvalid="this.setCustomValidity('Por favor digite a sua senha') "oninput="setCustomValidity('')"/>
                     </div>
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary btn-lg">Entrar</button>
+                        <button type="submit" class="btn btn-custom btn-lg">Entrar</button>
                     </div>
                     <div class="text-center mt-3">
                         <a asp-page="/ForgotPassword" class="text-decoration-none">Esqueceu sua senha?</a>
