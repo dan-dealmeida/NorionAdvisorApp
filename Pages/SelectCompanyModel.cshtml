@@ -4,7 +4,10 @@
     ViewData["Title"] = "Escolha a Empresa";
 }
 
-<h4><b>Passo 1:</b> Escolha a empresa para continuar</h4>
+<div>
+
+
+    <h4><b>Passo 1:</b> Escolha a empresa para continuar</h4>
 
 @if (!string.IsNullOrEmpty(Model.UserData))
 {
@@ -38,3 +41,8 @@ else
 {
     <p>Não encontramos suas informações de usuário. Por favor, faça login novamente.</p>
 }
+
+</div>
+
+
+

@@ -15,29 +15,207 @@
 
     <div class="content-box">
         
-    <h2>@Html.Raw(Model.Titulo)</h2>
+        <h2>@Html.Raw(Model.Titulo)</h2>
 
-    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-    {
-        <div style="color: red;">
-            @Model.ErrorMessage
-        </div>
-    }
-
-    <div>
-        @* <h2>Level: @Model.Nivel</h2> *@
-
-        <form method="post">
-            <div>
-                @foreach (var item in Model.MenuItems)
-                {
-                    <button class="modern-button" type="submit" name="selectedOption" value="@item.Nome">@item.Nome</button>
-                }
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div style="color: red;">
+                @Model.ErrorMessage
             </div>
-        </form>
-    </div>
+        }
+
+        <div>
+            @* <h2>Level: @Model.Nivel</h2> *@
+
+            <form method="post">
+                <div>
+                    @foreach (var item in Model.MenuItems)
+                    {
+                        <button class="modern-button" type="submit" name="selectedOption" value="@item.Nome">@item.Nome</button>
+                    }
+                </div>
+            </form>
+        </div>
 
     
     </div>
+
+    <div id="node-animation" data-nivel="@Model.Nivel"></div>
+
+    @section Scripts {
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const container = document.getElementById('node-animation');
+                const nivel = parseInt(container.getAttribute('data-nivel')) || 0;
+
+                const totalNodes = 30; // Total number of nodes
+                const nodes = [];
+
+                const containerWidth = container.offsetWidth;
+                const containerHeight = container.offsetHeight;
+
+                const centerX = containerWidth / 2;
+                const centerY = containerHeight / 2;
+
+                let attractToCenter = true; // Toggle attraction to the center
+                const attractionDuration = 2500; // Time in milliseconds (e.g., 3 seconds)
+
+                // Stop attraction after the specified duration
+                setTimeout(() => {
+                    attractToCenter = false;
+                }, attractionDuration);
+
+                // Create nodes
+                for (let i = 0; i < totalNodes; i++) {
+                    const node = document.createElement('div');
+                    node.className = 'node';
+
+                    const position = {
+                        x: Math.random() * 90 + 5, // Initial position as % of container
+                        y: Math.random() * 90 + 5
+                    };
+
+                    if (i < nivel + 1) {
+                        node.classList.add('lit-node'); // Highlight lit nodes
+                    }
+
+                    node.style.left = `${position.x}%`;
+                    node.style.top = `${position.y}%`;
+
+                    nodes.push({
+                        element: node,
+                        x: position.x,
+                        y: position.y,
+                        vx: 0,
+                        vy: 0
+                    });
+
+                    container.appendChild(node);
+                }
+
+                // Create canvas for connections
+                const canvas = document.createElement('canvas');
+                canvas.width = containerWidth;
+                canvas.height = containerHeight;
+                canvas.style.position = 'absolute';
+                canvas.style.top = '0';
+                canvas.style.left = '0';
+                canvas.style.zIndex = '-1';
+                container.appendChild(canvas);
+
+                const ctx = canvas.getContext('2d');
+
+                function updateNodes() {
+                    // Get all lit nodes
+                    const litNodes = nodes.filter((node) => node.element.classList.contains('lit-node'));
+
+                    // Draw connections between lit nodes
+                    ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear previous frame
+
+                    // For each lit node, find the closest lit node and draw a line to it
+                    litNodes.forEach((nodeA) => {
+                        let closestNode = null;
+                        let minDistance = Infinity;
+
+                        // Find the closest lit node
+                        litNodes.forEach((nodeB) => {
+                            if (nodeA === nodeB) return; // Skip self comparison
+
+                            const dx = (nodeA.x * containerWidth / 100) - (nodeB.x * containerWidth / 100);
+                            const dy = (nodeA.y * containerHeight / 100) - (nodeB.y * containerHeight / 100);
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+
+                            if (distance < minDistance) {
+                                minDistance = distance;
+                                closestNode = nodeB;
+                            }
+                        });
+
+                        // If there's a closest node, draw a line from nodeA's center to the closest node's center
+                        if (closestNode) {
+                            const nodeACenterX = (nodeA.x * containerWidth / 100);
+                            const nodeACenterY = (nodeA.y * containerHeight / 100);
+                            const nodeBCenterX = (closestNode.x * containerWidth / 100);
+                            const nodeBCenterY = (closestNode.y * containerHeight / 100);
+
+                            // Adjust by subtracting half the size of the node for accurate center position
+                            const nodeSize = 12.3; // Assuming node size is 50px
+                            const offsetX = nodeSize / 2;
+                            const offsetY = nodeSize / 2;
+
+                            ctx.beginPath();
+                            ctx.moveTo(nodeACenterX + offsetX, nodeACenterY + offsetY); // Adjust starting point
+                            ctx.lineTo(nodeBCenterX + offsetX, nodeBCenterY + offsetY); // Adjust ending point
+                            ctx.strokeStyle = 'rgba(0, 135, 205, 0.05)'; // Updated stroke color
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                        }
+                    });
+
+                    nodes.forEach((nodeA, index) => {
+                        // Attraction towards center (only if attractToCenter is true)
+                        if (attractToCenter) {
+                            const targetX = 50; // Center in percentage
+                            const targetY = 50; // Center in percentage
+
+                            const dxCenter = targetX - nodeA.x;
+                            const dyCenter = targetY - nodeA.y;
+
+                            const attractionForce = 0.0003;
+                            nodeA.vx += dxCenter * attractionForce;
+                            nodeA.vy += dyCenter * attractionForce;
+                        }
+
+                        // Repulsion from other nodes
+                        nodes.forEach((nodeB, idx) => {
+                            if (index === idx) return; // Skip self-repulsion
+
+                            const dx = nodeA.x - nodeB.x;
+                            const dy = nodeA.y - nodeB.y;
+
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+
+                            if (distance < 5) { // Repulsion threshold (percentage of width/height)
+                                const repulsionForce = 0.05 / distance; // Stronger when closer
+                                nodeA.vx += dx * repulsionForce;
+                                nodeA.vy += dy * repulsionForce;
+                            }
+                        });
+
+                        // Add slight random motion
+                        nodeA.vx += (Math.random() - 0.5) * 0.01;
+                        nodeA.vy += (Math.random() - 0.5) * 0.01;
+
+                        // Apply friction for smooth motion
+                        nodeA.vx *= 0.95;
+                        nodeA.vy *= 0.95;
+
+                        // Update positions
+                        nodeA.x += nodeA.vx;
+                        nodeA.y += nodeA.vy;
+
+                        // Keep nodes within bounds
+                        nodeA.x = Math.max(5, Math.min(95, nodeA.x));
+                        nodeA.y = Math.max(5, Math.min(95, nodeA.y));
+
+                        // Update node element position
+                        nodeA.element.style.left = `${nodeA.x}%`;
+                        nodeA.element.style.top = `${nodeA.y}%`;
+                    });
+                }
+
+                function animate() {
+                    updateNodes();
+                    requestAnimationFrame(animate);
+                }
+
+                animate();
+            });
+        </script>
+    }
+
+
+
+
 </body>
 </html>

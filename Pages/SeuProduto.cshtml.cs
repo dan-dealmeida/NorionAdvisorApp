@@ -217,9 +217,10 @@ namespace NorionAdvisor.Pages
 
                     if (familia != null)
                     {
-                        familia.UrlImg1 = ConvertToDirectImageUrl(familia.UrlImg1);
-                        familia.UrlImg2 = ConvertToDirectImageUrl(familia.UrlImg2);
-                        familia.UrlImg3 = ConvertToDirectImageUrl(familia.UrlImg3);
+                        // familia.UrlImg1 = ConvertToDirectImageUrl(familia.UrlImg1);
+                        familia.UrlImg1 = "https://res.cloudinary.com/det6egzss/image/upload/v1738007722/C%C3%B3pia_de_2024_EBT2402_0121_ujnbfr.png";
+                        familia.UrlImg2 = familia.UrlImg2;
+                        familia.UrlImg3 = familia.UrlImg3;
                     }
 
                     return familia;

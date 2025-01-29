@@ -13,10 +13,11 @@ html {
 
 body {
   margin-bottom: 60px;
-  background-color: #f4f4f5; /* Soft background similar to Apple's */
+  background: linear-gradient(135deg, #f4f4f5, #d0d4d6); 
   color: #44505F; /* Dark gray text */
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  
 }
 
 /* Buttons */
@@ -151,6 +152,12 @@ html {
 .content-box p {
   font-size: 1.2rem;  /* Tamanho de texto mais confortável para leitura */
 }
+/* Media query for phones (typically screens less than 768px wide) */
+@media (max-width: 767.98px) {
+  .content-box {
+      max-width: 100% !important; /* Override the max-width for smaller screens */
+  }
+}
 
 
 
@@ -269,4 +276,62 @@ main.pb-3 {
 
 .answer-item {
   margin-bottom: -15px; /* Reduces the bottom margin */
+}
+
+
+
+
+#node-animation {
+  position: relative;
+  width: 20cv;
+  background-color: transparent; /* Transparent background */
+  height: 40vh; /* Full viewport height */
+  overflow: hidden;
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 135, 205, 0.1) 10%,  /* Strong #0087CD center */
+    rgba(0, 135, 205, 0.05) 30%,  /* Softer #0087CD ring */
+    rgba(0, 135, 205, 0.05) 30%,  /* Faded #0087CD outer ring */
+    transparent 70%                 /* Transparent edges */
+  );
+  background-size: 300px 300px; /* Size of the circle */
+  background-repeat: no-repeat;
+  background-position: center;
+  overflow: hidden;
+}
+
+.node {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: gray;
+  opacity: 0.50;
+  transition: transform 0.1s ease-out;
+}
+
+.lit-node {
+  width: 10px; /* Larger size for lit nodes */
+  height: 10px;
+  background-color: var(--highlight-blue);
+  z-index: 10;
+  opacity: 0.40;
+
+  /* Glowing effect */
+  box-shadow: 0 0 10px var(--highlight-blue), 
+              0 0 20px var(--highlight-blue), 
+              0 0 30px var(--highlight-blue);
+  border-radius: 50%; /* Make it circular if needed */
+}
+
+canvas {
+  pointer-events: none; /* Allow interaction with nodes underneath */
+}
+
+.custom-container {
+  text-align: center;
+  background-color: #081b56b2; /* Semi-transparent white overlay */
+  padding: 20px; /* Add some padding to the container */
+  border-radius: 10px; /* Optional: rounded corners for the container */
+  color: white;
 }

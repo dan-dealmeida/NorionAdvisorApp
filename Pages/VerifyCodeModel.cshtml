@@ -7,30 +7,41 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
-            <div class="card shadow border-0">
-                <div class="card-header bg-primary text-white text-center">
-                    <h1 class ="white-title"class="mb-0">Verificar Código</h1>
-                </div>
+            <div class="content-box">
+                <h1 class="mb-0">Verificar Código</h1>
+                <p class="text-muted text-center">
+                    Digite o código de recuperação que enviamos para o seu e-mail.
+                </p>
+
                 <div class="card-body">
-                    <p class="text-muted text-center">
-                        Digite o código de recuperação que enviamos para o seu e-mail.
-                    </p>
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger text-center">
+                            <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                        </div>
+                    }
 
                     <form method="post">
-                        <div class="form-group mb-3">
-                            <label for="Input_Code" class="form-label">Código de Recuperação</label>
-                            <input type="text" id="Input_Code" name="Input.Code" class="form-control" placeholder="Ex: 123456" required />
+                        <div class="form-group mb-3" style="margin-top: 20px;">
+                            <label for="Input_Code" class="form-label">
+                                Código de Recuperação
+                            </label>
+                            <input 
+                                type="text" 
+                                id="Input_Code" 
+                                name="Input.Code" 
+                                class="form-control" 
+                                placeholder="Ex: 123456" 
+                                pattern="\d{6}" 
+                                title="Por favor, insira um código de 6 dígitos numéricos." 
+                                required 
+                                oninvalid="this.setCustomValidity('Por favor, insira um código válido de 6 dígitos numéricos.')" 
+                                oninput="setCustomValidity('')"
+                            />
                         </div>
 
-                        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-                        {
-                            <div class="alert alert-danger text-center">
-                                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
-                            </div>
-                        }
-
                         <div class="form-group text-center mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <button type="submit" class="modern-button btn-lg w-100">
                                 <i class="fas fa-check-circle"></i> Verificar Código
                             </button>
                         </div>
@@ -38,11 +49,43 @@
                 </div>
                 <div class="card-footer text-center bg-light">
                     <small class="text-muted">
-                        Caso não tenha recebido o código, verifique sua caixa de spam ou 
-                        <a href="#" class="text-primary">clique aqui</a> para reenviar.
+                        Caso não tenha recebido o código, verifique sua caixa de spam
                     </small>
+                    <p>
+                        <small class="text-muted">
+                        <a href="#" class="text-primary">clique aqui</a> para reenviar.
+                        </small>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+
+
+<style>
+
+    /* Set background image for the entire page */
+    body {
+        background-image: url('images/backgroundImg.jpg'); /* Replace with the path to your image */
+        background-size: cover;  /* Ensures the image covers the entire page */
+        background-position: center; /* Centers the image */
+        background-attachment: fixed; /* Keeps the background fixed when scrolling */
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif; /* Optional: set your preferred font */
+    }
+
+    body::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #3842b49d; /* Semi-transparent blue filter */
+        z-index: -1; /* Ensure it stays behind content */
+    }
+
+</style>
