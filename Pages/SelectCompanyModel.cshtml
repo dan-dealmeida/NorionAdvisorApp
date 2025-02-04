@@ -19,7 +19,7 @@
         <div class="content-box">
         <h3>Selecione o CNPJ da Empresa</h3>
         <form method="post">
-            <div class="form-group">
+            <div class="form-group mt-3">
                 <label for="company">Escolha o CNPJ sob o qual realizará a compra:</label>
                 <select id="company" name="company" class="form-control">
                     @foreach (var company in Model.Companies)
@@ -28,7 +28,7 @@
                     }
                 </select>
             </div>
-            <button type="submit"  class="btn btn-custom">Confirmar</button>
+            <button type="submit"  class="btn btn-custom mt-3 mb-0">Confirmar</button>
         </form>
         </div>
     }

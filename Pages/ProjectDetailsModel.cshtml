@@ -4,9 +4,11 @@
     ViewData["Title"] = "Informações do Projeto";
 }
 
-<h4><b>Passo 2:</b> Informe os dados do projeto</h4>
+<spam class="mb-3">
+   <h4><b>Passo 2:</b> Informe os dados do projeto</h4> 
+</spam>
 
-<div class="content-box">
+<div class="content-box mt-3">
         <h3>Preencha os detalhes do projeto</h3>
         <form method="post">
             <div class="form-group">
@@ -19,7 +21,7 @@
                 <input type="text" id="cnpj" name="cnpj" class="form-control" placeholder="Digite o CNPJ do cliente final" required oninvalid="this.setCustomValidity('Por favor Preencha o campo') "oninput="setCustomValidity('')"/>
             </div>
 
-            <button type="submit" class="btn btn-custom">Confirmar</button>
+            <button type="submit" class="btn btn-custom mt-4">Confirmar</button>
         </form>
 </div>
 

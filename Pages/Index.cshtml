@@ -7,46 +7,33 @@
     <link rel="stylesheet" href="css/custom-body.css" />
 </head>
 
-
 <div class="text-center mt-5">
     <!-- Hero Section -->
-
-    <div class="content-box" style="max-width: 80%; margin: 0 auto;>
+    <div class="content-box2">
         <div class="row mt-4">
             <div class="col">
                 <h1 class="display-4 font-weight-bold">Bem-vindo ao Norion Advisor</h1>
                 <p class="lead mt-3 text-muted">
-                   Descubra o Melhor Hardware para Sua Empresa
+                   Descubra o melhor hardware para seu projeto
                 </p>
-                
                 <a class="btn btn-custom btn-lg mt-4 mb-5" asp-page="/SelectCompanyModel">Começar o Quiz</a>
             </div>
         </div>
     </div>
 
     <!-- Mission Section -->
-    <div class="row mt-5 custom-container">
-        <div class="col">
-            <p class="mt-3 lead" style="color: white;">
-                 O Norion Advisor é uma ferramenta personalizada para empresas de tecnologia, desenvolvida para otimizar a escolha do hardware ideal para cada tipo de negócio. Com nossa ajuda, você encontra a solução mais eficiente e econômica para a sua infraestrutura.
-            </p>
+    <div class="content-box2 custom-container">
+        <div class="row mt-4">
+            <div class="col">
+                <p class="mt-3 lead" style="color: white;">
+                    O Norion Advisor é uma ferramenta personalizada para empresas de tecnologia, desenvolvida para otimizar a escolha do hardware ideal para cada tipo de negócio. Com nossa ajuda, você encontra a solução mais eficiente e econômica para a sua infraestrutura.
+                </p>
+            </div>
         </div>
     </div>
-
-    <!-- About Us Section -->
-    @* <div class="row mt-5">
-        <div class="col">
-            <h2 class="font-weight-bold">Sobre a Norion</h2>
-            <p class="mt-3 text-muted">
-                Na Norion, somos especialistas em tecnologia que impulsionam empresas a atingir seu máximo potencial. Combinamos conhecimento avançado em hardware e software para entregar as soluções certas para o seu crescimento.
-            </p>
-            <a href="https://www.norion.ind.br/" class="btn btn-secondary btn-lg">Saiba Mais</a>
-        </div>
-    </div> *@
 </div>
 
 <style>
-
     /* Set background image for the entire page */
     body {
         background-image: url('images/backgroundImg.jpg'); /* Replace with the path to your image */
@@ -55,7 +42,6 @@
         background-attachment: fixed; /* Keeps the background fixed when scrolling */
         margin: 0;
         padding: 0;
-        font-family: Arial, sans-serif; /* Optional: set your preferred font */
     }
 
     body::after {
@@ -69,4 +55,10 @@
         z-index: -1; /* Ensure it stays behind content */
     }
 
+
+    /* Custom container for the Mission Section */
+    .custom-container {
+        background-color: rgba(0, 0, 0, 0.7); /* Darker background for contrast */
+        color: white; /* Ensure text is readable */
+    }
 </style>

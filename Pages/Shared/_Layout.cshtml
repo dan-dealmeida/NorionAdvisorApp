@@ -16,54 +16,60 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">
-                    <img src="~/images/LogoNorion.png" alt="NorionAdvisor Logo" height="40" />
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                    </ul>
-                    <ul class="navbar-nav">
-                        @{
-                            var userDataJson = Context.Session.GetString("UserData");
-                            if (!string.IsNullOrEmpty(userDataJson))
-                            {
-                                var user = JsonSerializer.Deserialize<UserModel>(userDataJson);
-                                if (user != null)
-                                {
-                                    <li class="nav-item">
-                                        <span class="nav-link text-dark">Bem-vindo, @user.nome!</span>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link text-dark" asp-area="" asp-page="/Login">
-                                            <b>Logout</b> <i class="fas fa-sign-out-alt icon-blue"></i>
-                                        </a>
-                                    </li>
-                                }
-                            }
-                            else
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+        <div class="container-fluid d-flex justify-content-between py-3 px-4">
+            <!-- Logo -->
+            <a class="navbar-brand" asp-area="" asp-page="/Index">
+                <img src="~/images/LogoNorion.png" alt="NorionAdvisor Logo" height="35" />
+            </a>
+
+            <!-- Botão de menu para mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Itens de navegação -->
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav text-center">
+                    @{
+                        var userDataJson = Context.Session.GetString("UserData");
+                        if (!string.IsNullOrEmpty(userDataJson))
+                        {
+                            var user = JsonSerializer.Deserialize<UserModel>(userDataJson);
+                            if (user != null)
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-page="/Login"><b>Login</b></a>
+                                    <span class="nav-link text-dark">Bem-vindo, @user.nome!</span>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-page="/Login">
+                                        <b>Logout</b> <i class="fas fa-sign-out-alt icon-blue"></i>
+                                    </a>
                                 </li>
                             }
                         }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/Login"><b>Login</b></a>
+                            </li>
+                        }
+                    }
 
-                        <li class="nav-item">
-                            <a href="https://www.norion.ind.br/contato" class="nav-link text-dark">
-                                 <b>Fale Conosco </b><i class="fas fa-phone icon-blue"></i>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                    <li class="nav-item">
+                        <a href="https://www.norion.ind.br/contato" class="nav-link text-dark">
+                            <b>Fale Conosco</b> <i class="fas fa-phone icon-blue"></i>
+                        </a>
+                    </li>
+                </ul>
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
+</header>
+
+
+
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -71,9 +77,34 @@
     </div>
     
     
-    <footer class="border-top footer text-muted">
-        <div class="container text-center">
-            &copy; Norion Tecnologia 2025 | <a href="https://www.norion.ind.br/politica-de-privacidade">Política de Privacidade</a>
+    <footer class="border-top footer text-muted w-100">
+        <div class="container-fluid d-flex justify-content-between align-items-center py-1 px-4">
+            <!-- Copyright and Privacy Policy -->
+            <div>
+                &copy; Norion Tecnologia 2025 | 
+                <a href="https://www.norion.ind.br/politica-de-privacidade">Política de Privacidade</a>
+            </div>
+
+            <!-- PNG Images with Links -->
+            <div class="d-flex">
+
+                <a href="https://www.norion.ind.br/" target="_blank">
+                    <img src="images/norion_grey.png" alt="Norion" height="30" class="me-2" />
+                </a>
+                <a href="https://www.linkedin.com/company/norion-tecnologia/?originalSubdomain=br" target="_blank">
+                    <img src="images/linkedin_grey.png" alt="LinkedIn" height="30" class="me-2" />
+                </a>
+                <a href="https://www.instagram.com/noriontecnologia/" target="_blank">
+                    <img src="images/instagram_grey.png" alt="Instagram" height="30" class="me-2" />
+                </a>
+                <a href="https://www.twitter.com/noriontecnologia" target="_blank">
+                    <img src="images/youtube_grey.png" alt="YouTube" height="30" />
+                </a>
+                <a href="https://www.facebook.com/NorionTecnologia" target="_blank">
+                    <img src="images/facebook_grey.png" alt="Facebook" height="30" class="me-2" />
+                </a>
+                
+            </div>
         </div>
     </footer>
 

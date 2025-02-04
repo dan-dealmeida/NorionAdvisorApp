@@ -17,7 +17,46 @@ body {
   color: #44505F; /* Dark gray text */
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-size: cover;  /* Ensures the image covers the entire page */
+  background-position: center; /* Centers the image */
+  background-attachment: fixed; /* Keeps the background fixed when scrolling */
+  margin: 0;
+  padding: 0;
   
+}
+
+@media (max-width: 768px) {
+  /* Reduz o tamanho da logo no mobile */
+  .navbar-brand img {
+      height: 30px;
+  }
+
+  /* Centraliza os itens do menu no dropdown */
+  .navbar-nav {
+      text-align: center;
+  }
+
+  /* Ajusta o padding dos itens do menu */
+  .navbar-nav .nav-item {
+      padding: 5px 0;
+  }
+
+  /* Ajustes no footer */
+  .footer {
+      font-size: 14px;
+      padding: 10px 15px;
+  }
+  .footer .container-fluid {
+      flex-direction: column;
+      text-align: center;
+  }
+  .footer .d-flex {
+      justify-content: center;
+      margin-top: 5px;
+  }
+  .footer img {
+      height: 25px;
+  }
 }
 
 /* Buttons */
@@ -33,7 +72,6 @@ body {
   background-color: transparent;
   border: 2px solid #0087CD; /* Updated blue color */
   color: #0087CD; /* Updated blue text */
-  text-transform: uppercase; /* For a more refined look */
 }
 
 .btn-custom:hover {
@@ -107,6 +145,8 @@ html {
   margin-bottom: 30px;  /* Espaçamento inferior para separar de outros elementos */
   text-align:left;  /* Centraliza o texto */
 }
+    /* Consistent styling for both boxes */
+
 .content-box {
   background-color: #ffffff;  /* Fundo branco para destacar o conteúdo */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);  /* Sombra suave */
@@ -114,10 +154,6 @@ html {
   padding: 30px;  /* Espaçamento interno para que o conteúdo não grude nas bordas */
   margin-bottom: 30px;  /* Espaçamento inferior para separar de outros elementos */
   text-align:center;  /* Centraliza o texto */
-}
-
-.content-box h1, .content-box p {
-  margin-bottom: 20px;  /* Espaçamento entre os elementos dentro da box */
 }
 
 
@@ -163,8 +199,42 @@ html {
 
 
 
+.content-box2 {
+  max-width: 80%;
+  margin: 30px auto;
+  padding: 100px 20px 20px; /* Adjust padding as needed */
+  background-color: rgba(255, 255, 255, 0.9); /* Optional: Add a background color */
+  border-radius: 10px; /* Optional: Add rounded corners */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Add a shadow */
+}
+/* Estilo de título e parágrafo */
+.content-box2 h1, .content-box2 p {
+  margin-bottom: 20px;  /* Espaçamento entre os elementos dentro da box */
+}
+
+.content-box2 h1 {
+  font-size: 2.5rem;  /* Tamanho maior para destaque */
+  font-weight: bold;  /* Negrito para maior destaque */
+}
+
+.content-box2 p {
+  font-size: 1.2rem;  /* Tamanho de texto mais confortável para leitura */
+}
+/* Media query for phones (typically screens less than 768px wide) */
+@media (max-width: 767.98px) {
+  .content-box2 {
+      max-width: 100% !important; /* Override the max-width for smaller screens */
+  }
+}
+
+
+
 h1 {
   color: var(--highlight-blue);  /* Cor do título */
+}
+h2 {
+  color: var(--highlight-blue);  /* Cor do título */
+  margin-bottom: 20px;
 }
 
 /* Estilizando listas */
@@ -246,7 +316,7 @@ main.pb-3 {
 .part-number {
   display: inline-block;
   padding: 5px 10px; /* Adds padding inside the border */
-  border: 2px solid #000; /* Black border */
+  border: 2px solid #44505F; /* Black border */
   border-radius: 12px; /* Rounded corners */
   font-weight: bold; /* Optional: makes the text bolder */
 }
@@ -285,7 +355,7 @@ main.pb-3 {
   position: relative;
   width: 20cv;
   background-color: transparent; /* Transparent background */
-  height: 40vh; /* Full viewport height */
+  height: 35vh; /* Full viewport height */
   overflow: hidden;
   background: radial-gradient(
     circle at center,
@@ -329,9 +399,15 @@ canvas {
 }
 
 .custom-container {
+  
   text-align: center;
-  background-color: #081b56b2; /* Semi-transparent white overlay */
-  padding: 20px; /* Add some padding to the container */
-  border-radius: 10px; /* Optional: rounded corners for the container */
+  background-color: #081b5618; /* Semi-transparent white overlay */
   color: white;
+  margin-bottom: 30px;  /* Espaçamento inferior para separar de outros elementos */
+  text-align:center;  /* Centraliza o texto */
+  max-width: 80%;
+  margin: 0 auto;
+  padding: 0px 50px; /* Adjust padding as needed */
+  border-radius: 10px; /* Optional: Add rounded corners */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional: Add a shadow */
 }

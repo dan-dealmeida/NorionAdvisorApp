@@ -11,11 +11,16 @@
     <title>Quiz</title>
 </head>
 <body>
-    <h4><b>Passo 3:</b> Identificação de Necessidades</h4>
+    <spam class="mb-5">
 
-    <div class="content-box">
+        <h4><b>Passo 3:</b> Identificação de Necessidades</h4>
+
+    </spam>
+    
+
+    <div class="content-box mt-3 mb-0">
         
-        <h2>@Html.Raw(Model.Titulo)</h2>
+        <h3>@Html.Raw(Model.Titulo)</h3>
 
         @if (!string.IsNullOrEmpty(Model.ErrorMessage))
         {
