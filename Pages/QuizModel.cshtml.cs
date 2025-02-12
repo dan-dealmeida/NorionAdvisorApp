@@ -72,7 +72,8 @@ namespace NorionAdvisor.Pages
             {
                 var answers = HttpContext.Session.GetString("Answers");
                 string partNumber = Titulo.TrimStart('#');
-                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber); // Replace with the recipient's email
+                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);
+                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);  // Replace with the recipient's email
 
                 if (partNumber.Equals("Outros", StringComparison.OrdinalIgnoreCase))
                 {
