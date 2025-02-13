@@ -16,7 +16,6 @@ namespace NorionAdvisor.Pages
         public Familia Familia { get; set; }
         public decimal? PrecoExibir { get; set; }
         public decimal? DifalExibir { get; set; }
-        public string? IdProjeto { get; set; }
 
         public SeuProdutoModel(IConfiguration configuration)
         {
@@ -87,6 +86,7 @@ namespace NorionAdvisor.Pages
                     DifalExibir = Produto.Difal;
                 }
                 
+                // Retrieve project data from the session
 
                 // Example of retrieving IdProjeto from the session
                 var projectData = HttpContext.Session.GetString("ProjectData");
@@ -94,7 +94,6 @@ namespace NorionAdvisor.Pages
                     ? JsonSerializer.Deserialize<ProjetoModel>(projectData)
                     : null;
 
-                IdProjeto = project?.IdProjeto; // Assign the IdProjeto value
 
 
 
@@ -105,16 +104,19 @@ namespace NorionAdvisor.Pages
                     dbConnection.Open();
 
                     string query = @"
-                        INSERT INTO norion.advisor_result (project_ID, ID_usuario, ID_CNPJ, ID_produto, data_busca)
-                        VALUES (@ProjectID, @UserID, @CNPJ, @ProductID, @Date)";
+                        INSERT INTO norion.advisor_result (project_ID, ID_usuario, ID_CNPJ, ID_produto, data_busca, cnpj, nome)
+                        VALUES (@ProjectID, @UserID, @IDCNPJ, @ProductID, @Date, @cnpj, @nome)";
 
                     var parameters = new
                     {
-                        ProjectID = IdProjeto,
+                        ProjectID = project?.IdProjeto,
                         UserID = user?.idPessoas, // Assuming `idPessoas` is the user ID
-                        CNPJ = company.ID_CNPJ,
+                        IDCNPJ = company.ID_CNPJ,
                         ProductID = Produto.IdProdutos, // Assuming `IdProduto` is the product ID
-                        Date = DateTime.Now // Set the current date
+                        Date = DateTime.Now, // Set the current date
+                        cnpj = project?.CnpjCliente,
+                        nome = project?.NomeProjeto
+
                     };
 
                     dbConnection.Execute(query, parameters);
@@ -154,7 +156,7 @@ namespace NorionAdvisor.Pages
                 byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
                 var stream = new MemoryStream(byteArray);
 
-                return File(stream, "text/html", IdProjeto + "suggestion.html");
+                return File(stream, "text/html", "TermoDeReferencia.html");
             }
             catch (Exception ex)
             {
@@ -217,10 +219,10 @@ namespace NorionAdvisor.Pages
 
                     if (familia != null)
                     {
-                        // familia.UrlImg1 = ConvertToDirectImageUrl(familia.UrlImg1);
+                        
                         familia.UrlImg1 = "https://res.cloudinary.com/det6egzss/image/upload/v1738007726/C%C3%B3pia_de_2024_EBT2402_0113_r6ahgo.png";
                         familia.UrlImg2 = "https://res.cloudinary.com/det6egzss/image/upload/v1738007722/C%C3%B3pia_de_2024_EBT2402_0121_ujnbfr.png";//familia.UrlImg2;
-                        familia.UrlImg3 = "https://res.cloudinary.com/det6egzss/image/upload/v1738007720/C%C3%B3pia_de_2024_EBT2402_0124_ij4q0f.png";//familia.UrlImg3;
+                        familia.UrlImg3 = familia.UrlImg3;
                     }
 
                     return familia;
@@ -233,22 +235,6 @@ namespace NorionAdvisor.Pages
             }
         }
 
-
-        private string ConvertToDirectImageUrl(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return url;
-
-            const string googleDrivePrefix = "https://drive.google.com/file/d/";
-            const string googleDriveSuffix = "/view";
-
-            if (url.StartsWith(googleDrivePrefix) && url.Contains(googleDriveSuffix))
-            {
-                var fileId = url.Replace(googleDrivePrefix, "").Split('/')[0];
-                return $"https://drive.google.com/thumbnail?id={fileId}";
-            }
-
-            return url; // Return the original URL if it's not a Google Drive file link
-        }
 
 
     }

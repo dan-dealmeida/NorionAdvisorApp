@@ -53,7 +53,7 @@ namespace NorionAdvisor.Pages
             return Page();
         }
 
-        public IActionResult OnPost(string selectedOption)
+        public async Task<IActionResult> OnPostAsync(string selectedOption)
         {
             
             Nivel = HttpContext.Session.GetInt32("Nivel") ?? 0;
@@ -72,8 +72,8 @@ namespace NorionAdvisor.Pages
             {
                 var answers = HttpContext.Session.GetString("Answers");
                 string partNumber = Titulo.TrimStart('#');
-                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);
-                SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);  // Replace with the recipient's email
+                await SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);
+                //SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);  // Replace with the recipient's email
 
                 if (partNumber.Equals("Outros", StringComparison.OrdinalIgnoreCase))
                 {
@@ -169,7 +169,7 @@ namespace NorionAdvisor.Pages
             HttpContext.Session.SetString("Answers", updatedAnswers);
         }
 
-        private void SendAnswersByEmail(string email, string answers, string partNumber)
+        public async Task SendAnswersByEmail(string email, string answers, string partNumber)
         {
             // Retrieve user data from the session
             var userData = HttpContext.Session.GetString("UserData");
@@ -256,10 +256,9 @@ namespace NorionAdvisor.Pages
             // Define the email subject
             var subject = "Uma nova requisição acaba de ser feita!";
 
-            // Send the email
-            _emailService.SendEmail(email, subject, body.ToString());
+            // Send the email asynchronously
+            await _emailService.SendEmailAsync(email, subject, body.ToString());
         }
-
 
     }
 }

@@ -37,7 +37,7 @@ namespace NorionAdvisor.Pages
             // Create a JSON object for project data
             var projectData = new
             {
-                IdProjeto = $"{DateTime.Now:yyyyMMddHHmmssfff}",
+                 IdProjeto = Guid.NewGuid().ToString(),
                 NomeProjeto = ProjectName,
                 CnpjCliente = CNPJ
             };

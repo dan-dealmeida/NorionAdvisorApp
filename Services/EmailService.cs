@@ -48,5 +48,34 @@ namespace NorionAdvisor.Services
                 throw;
             }
         }
+
+        public async Task SendEmailAsync(string toEmail, string subject, string body)
+        {
+            try
+            {
+                using (var smtp = new SmtpClient(_smtpServer))
+                {
+                    smtp.Port = _smtpPort;
+                    smtp.Credentials = new System.Net.NetworkCredential(_senderEmail, _senderPassword);
+                    smtp.EnableSsl = true;
+
+                    var mail = new MailMessage
+                    {
+                        From = new MailAddress(_senderEmail),
+                        Subject = subject,
+                        Body = body,
+                        IsBodyHtml = false,
+                    };
+
+                    mail.To.Add(toEmail);
+                    await smtp.SendMailAsync(mail);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erro ao enviar e-mail: {ex.Message}");
+                throw;
+            }
+        }
     }
 }
