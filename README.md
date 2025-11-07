@@ -31,10 +31,6 @@ O **Norion Advisor App** é uma aplicação web da Norion projetada para ajudar 
 - **Banco de Dados**: Banco integrado para armazenamento de dados de testes.
 - **Armazenamento**: LocalStorage para dados temporários de projetos.
 
-## 📜 Últimos Commits
-- `af885d0`: Alterado o salvamento para o banco de dados em testes (1 hora atrás).
-- Adicionado o modelo `Projeto` e salvo no LocalStorage (5 dias atrás).
-- Atualizado o frontend da página de Produto (2 semanas atrás).
 
 ## 🌐 Demonstração ao Vivo
 Em breve!
