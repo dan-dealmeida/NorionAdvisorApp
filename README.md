@@ -1,42 +1,66 @@
-# Norion Advisor App
+# 🚀 NorionAdvisorApp
 
-O **Norion Advisor App** é uma aplicação web da Norion projetada para ajudar empresas a escolher as melhores soluções de hardware para suas necessidades. A aplicação conta com um questionário dinâmico e lógica para calcular preços finais com base nas entradas dos usuários.
+> A dynamic, high-fidelity advisor application engineered with .NET 9.0 to streamline the user discovery process, matching enterprise clients with optimal hardware configurations and real-time pricing simulations.
 
-## 🚀 Funcionalidades
-- Questionário dinâmico para recomendações personalizadas de hardware.
-- Lógica de backend para cálculo de preços finais.
-- Armazenamento local para salvar modelos de projeto.
-- Integração com banco de dados para testes.
-- Interface estruturada com cabeçalho, rodapé e seção principal de conteúdo.
+[📂 Repository](https://github.com/dan-dealmeida/NorionAdvisorApp)
 
-## 📂 Estrutura do Projeto
-- **Controllers**: Gerencia a lógica da aplicação e a comunicação entre os modelos e as views.
-  - *Última atualização*: Atualização no modelo de quiz (3 semanas atrás).
-- **Helpers**: Funções auxiliares para simplificar tarefas repetitivas.
-  - *Última atualização*: Adicionado o modelo `Projeto` e salvo no LocalStorage (5 dias atrás).
-- **Models**: Define as estruturas de dados e modelos da aplicação.
-  - *Última atualização*: Adicionado o modelo `Projeto` (5 dias atrás).
-- **Pages**: Páginas do frontend da aplicação.
-  - *Última atualização*: Alteração no salvamento para o banco de dados em testes (1 hora atrás).
-- **Properties**: Configurações da aplicação.
-  - *Última atualização*: Criada a estrutura da página inicial (mês passado).
-- **Services**: Contém a lógica de negócio, como cálculo de preços finais.
-  - *Última atualização*: Adicionada lógica por trás do preço final (2 semanas atrás).
-- **Utilities**: Métodos utilitários compartilhados na aplicação.
-  - *Última atualização*: Atualização no modelo de quiz (3 semanas atrás).
+---
 
-## 🔧 Tecnologias Utilizadas
-- **Backend**: .NET 9.0
-- **Frontend**: HTML, CSS, JavaScript
-- **Banco de Dados**: Banco integrado para armazenamento de dados de testes.
-- **Armazenamento**: LocalStorage para dados temporários de projetos.
+## 🧠 The Problem & Product Scope
 
+In enterprise B2B hardware procurement, potential clients often struggle to identify the exact server, component, or technical architecture that fits their infrastructure constraints. Traditional static contact forms lead to high drop-off rates and long sales cycles.
 
-## 🌐 Demonstração ao Vivo
-Em breve!
+**NorionAdvisorApp** solves this by turning complex procurement logic into an engaging, structured product experience:
+1. **Dynamic Assessment Matrix:** Users go through an adaptive questionnaire that evaluates their technical needs in real time.
+2. **Instant Pricing Simulation:** Embedded backend algorithms compute final price points dynamically based on user selections, reducing time-to-value.
+3. **Local Continuity:** Integrates local storage persistence to save ongoing project configurations, ensuring users never lose their progress during long decision-making sessions.
 
+---
 
-## 🛠️ Configuração do Projeto
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/dan-dealmeida/NorionAdvisorApp.git
+## 🔒 Enterprise Architecture & Disclaimers
+
+> ⚠️ **Note on Live Infrastructure:**  
+> This application was originally designed to integrate directly with **Norion's enterprise structured database production environments** to pull live hardware catalogs, dependencies, and private pricing matrices.  
+> 
+> **Evaluation Mode:** To protect proprietary commercial logic, the current repository has been safely decoupled from the live corporate production network. It features an isolated local database and a robust fallback layer using local storage, allowing Tech Leads and recruiters to spin up the system locally and inspect the full-stack architecture, design patterns, and state evaluation flow seamlessly.
+
+---
+
+## 🛠️ Tech Stack & Architecture
+
+This project is architected as a modern, high-performance web application utilizing the Microsoft enterprise ecosystem:
+
+- **Backend Framework:** .NET 9.0 (C#) using a clean, decoupled MVC / Services pattern.
+- **Frontend Architecture:** Razor Pages / Interactive HTML5, CSS3, and JavaScript for seamless client-side state interactions.
+- **Persistence Layer:** Integrated local database for staging, paired with `LocalStorage` management for quick client-side model caching.
+
+### Clean Code & Domain Design Patterns
+- **Separation of Concerns:** Clearly organized into dedicated application layers:
+  - `Controllers` / `Pages`: Orchestrating HTTP lifecycles and presentation state.
+  - `Services`: Encapsulating pure business logic, such as the dynamic hardware price calculation algorithms.
+  - `Models` / `Helpers`: Enforcing strict domain mapping (e.g., the `Projeto` matrix) and preventing code duplication.
+- **Scalability for AI:** The service-oriented layout of this backend makes it exceptionally straightforward to plug in semantic search engines or LLM orchestration layers (like Semantic Kernel or Azure OpenAI SDKs) to drive smart hardware recommendations.
+
+---
+
+## ⚙️ Setup & Installation
+
+To run this project locally and explore the full-stack .NET 9 pipeline:
+
+### Prerequisites
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) installed.
+
+### Execution
+```bash
+# Clone the repository
+git clone [https://github.com/dan-dealmeida/NorionAdvisorApp.git](https://github.com/dan-dealmeida/NorionAdvisorApp.git)
+
+# Navigate into the project folder
+cd NorionAdvisorApp
+
+# Restore dependencies and build the solution
+dotnet restore
+dotnet build
+
+# Run the application
+dotnet run
