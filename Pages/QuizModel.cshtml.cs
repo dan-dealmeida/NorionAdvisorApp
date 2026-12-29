@@ -23,12 +23,14 @@ namespace NorionAdvisor.Pages
 
         private readonly string _connectionString;
         private readonly EmailService _emailService; // Add EmailService
+        private readonly string? _notificationRecipient;
 
         public QuizModel(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection");
             // Instanciar EmailService com base na configuração
             _emailService = new EmailService(configuration);
+            _notificationRecipient = configuration["EmailSettings:NotificationRecipient"];
             //Titulo = "Tipo";
         }
 
@@ -72,8 +74,10 @@ namespace NorionAdvisor.Pages
             {
                 var answers = HttpContext.Session.GetString("Answers");
                 string partNumber = Titulo.TrimStart('#');
-                await SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);
-                //SendAnswersByEmail("sales-notifications@example.com", answers, partNumber);  // Replace with the recipient's email
+                if (!string.IsNullOrWhiteSpace(_notificationRecipient))
+                {
+                    await SendAnswersByEmail(_notificationRecipient, answers, partNumber);
+                }
 
                 if (partNumber.Equals("Outros", StringComparison.OrdinalIgnoreCase))
                 {

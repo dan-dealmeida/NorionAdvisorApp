@@ -1,66 +1,141 @@
-# 🚀 NorionAdvisorApp
+# NorionAdvisorApp
 
-> A dynamic, high-fidelity advisor application engineered with .NET 9.0 to streamline the user discovery process, matching enterprise clients with optimal hardware configurations and real-time pricing simulations.
+[![.NET Build](https://github.com/dan-dealmeida/NorionAdvisorApp/actions/workflows/ci.yml/badge.svg)](https://github.com/dan-dealmeida/NorionAdvisorApp/actions/workflows/ci.yml)
+[![.NET 9.0](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/9.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[📂 Repository](https://github.com/dan-dealmeida/NorionAdvisorApp)
-
----
-
-## 🧠 The Problem & Product Scope
-
-In enterprise B2B hardware procurement, potential clients often struggle to identify the exact server, component, or technical architecture that fits their infrastructure constraints. Traditional static contact forms lead to high drop-off rates and long sales cycles.
-
-**NorionAdvisorApp** solves this by turning complex procurement logic into an engaging, structured product experience:
-1. **Dynamic Assessment Matrix:** Users go through an adaptive questionnaire that evaluates their technical needs in real time.
-2. **Instant Pricing Simulation:** Embedded backend algorithms compute final price points dynamically based on user selections, reducing time-to-value.
-3. **Local Continuity:** Integrates local storage persistence to save ongoing project configurations, ensuring users never lose their progress during long decision-making sessions.
+> Enterprise B2B hardware recommendation and real-time pricing advisor built with **.NET 9.0**, **ASP.NET Core Razor Pages**, **Dapper**, and **MySQL**.
 
 ---
 
-## 🔒 Enterprise Architecture & Disclaimers
+## About
 
-> ⚠️ **Note on Live Infrastructure:**  
-> This application was originally designed to integrate directly with **Norion's enterprise structured database production environments** to pull live hardware catalogs, dependencies, and private pricing matrices.  
-> 
-> **Evaluation Mode:** To protect proprietary commercial logic, the current repository has been safely decoupled from the live corporate production network. It features an isolated local database and a robust fallback layer using local storage, allowing Tech Leads and recruiters to spin up the system locally and inspect the full-stack architecture, design patterns, and state evaluation flow seamlessly.
+In enterprise B2B hardware procurement, partners and resellers frequently struggle to match client infrastructure constraints to exact server part numbers and Brazilian regional tax pricing. Traditional static contact forms create long sales cycles and high drop-off rates.
 
----
+**NorionAdvisorApp** turns hardware scoping into a guided self-serve workflow:
 
-## 🛠️ Tech Stack & Architecture
-
-This project is architected as a modern, high-performance web application utilizing the Microsoft enterprise ecosystem:
-
-- **Backend Framework:** .NET 9.0 (C#) using a clean, decoupled MVC / Services pattern.
-- **Frontend Architecture:** Razor Pages / Interactive HTML5, CSS3, and JavaScript for seamless client-side state interactions.
-- **Persistence Layer:** Integrated local database for staging, paired with `LocalStorage` management for quick client-side model caching.
-
-### Clean Code & Domain Design Patterns
-- **Separation of Concerns:** Clearly organized into dedicated application layers:
-  - `Controllers` / `Pages`: Orchestrating HTTP lifecycles and presentation state.
-  - `Services`: Encapsulating pure business logic, such as the dynamic hardware price calculation algorithms.
-  - `Models` / `Helpers`: Enforcing strict domain mapping (e.g., the `Projeto` matrix) and preventing code duplication.
-- **Scalability for AI:** The service-oriented layout of this backend makes it exceptionally straightforward to plug in semantic search engines or LLM orchestration layers (like Semantic Kernel or Azure OpenAI SDKs) to drive smart hardware recommendations.
+1. **Partner Authentication & Self-Service Recovery:** Email/password authentication backed by MySQL with a 6-digit email verification code flow for password resets.
+2. **Company, State (UF), & Tax Branching:** Associates sessions with the partner's CNPJ and state (`SC` vs. interstate), dynamically prompting **Revenda** (Resale) vs. **Uso e Consumo** (Internal Use) when applicable to compute **DIFAL**.
+3. **Project Registration:** Captures project name and end-client CNPJ with a generated project UUID for traceability.
+4. **Dynamic Decision-Tree Quiz:** Database-driven multi-level questionnaire (`Menu` table) paired with an interactive HTML5 Canvas node-network animation reflecting quiz depth.
+5. **Real-Time Pricing & Spec Export:** Resolves the recommended hardware `PartNumber`, displays product gallery images and tax-adjusted pricing, logs every simulation to `advisor_result`, dispatches an async SMTP summary email, and generates a downloadable **Termo de Referência** (`TermoDeReferencia.html`).
 
 ---
 
-## ⚙️ Setup & Installation
+## User Flow
 
-To run this project locally and explore the full-stack .NET 9 pipeline:
+```mermaid
+flowchart LR
+    A[Login / Recovery] --> B[Select Company CNPJ]
+    B --> C{UF != SC & has IE?}
+    C -- Yes --> D[Resale vs. Internal Use]
+    C -- No --> E[Project Details]
+    D --> E
+    E --> F[Dynamic Multi-Level Quiz]
+    F --> G{Leaf Node}
+    G -- "#PartNumber" --> H[Recommended Product & Pricing]
+    G -- "#Outros" --> I[Custom Sales Contact Page]
+    H --> J[Download Technical Spec & Log Result]
+```
+
+---
+
+## Architecture & Tech Stack
+
+- **Runtime & Framework:** .NET 9.0 (`net9.0`), ASP.NET Core Razor Pages & MVC
+- **Data Access:** Dapper (`2.1.35`) with `MySql.Data` (`9.1.0`)
+- **State Management:** ASP.NET Core Server-Side Session (`AddDistributedMemoryCache` + `HttpContext.Session`, 30-minute idle timeout, `HttpOnly` cookie)
+- **Frontend:** Razor views (`.cshtml`), Bootstrap 5, Font Awesome 6, custom CSS, and HTML5 Canvas animations
+- **Notifications:** `System.Net.Mail.SmtpClient` async email notifications for quote requests and password recovery codes
+
+### Project Structure
+
+```text
+NorionAdvisorApp/
+├── Controllers/            # MVC controllers (AccountController logout)
+├── Helpers/                # Session validation and JSON deserialization helpers
+├── Models/                 # Domain models (Produto, Familia, Empresa, Projeto, MenuItem, User)
+├── Pages/                  # Razor Pages & PageModels for the full advisor workflow
+│   ├── login.cshtml        # Partner sign-in
+│   ├── ForgotPassword*     # Password recovery + VerifyCode + ResetPassword
+│   ├── SelectCompanyModel* # Step 1: CNPJ & UF selection
+│   ├── RevendaOrUso*       # Conditional tax purpose branching
+│   ├── ProjectDetailsModel*# Step 2: Project name & end-client CNPJ
+│   ├── QuizModel*          # Step 3: Dynamic multi-level hardware decision tree
+│   ├── SeuProduto*         # Recommended product, pricing, DIFAL & TR download
+│   └── ContactMessage*     # Custom-project sales handoff (#Outros)
+├── Services/               # EmailService, MenuService, QuizEmailService
+├── Utilities/              # 6-digit recovery CodeGenerator
+├── database/               # Local MySQL schema (schema.sql) and demo seed (seed.example.sql)
+├── wwwroot/                # Static assets, CSS, JS, and product/brand imagery
+├── appsettings.example.json# Safe configuration template
+├── Program.cs              # Service registration and HTTP middleware pipeline
+└── NorionAdvisor.sln       # .NET solution file
+```
+
+---
+
+## Enterprise Architecture Disclaimer
+
+> **Note on Production Decoupling:**  
+> This application was originally built to connect to **Norion Tecnologia's** internal MySQL catalog and commercial pricing matrices. All production credentials and proprietary data have been removed from this public repository. A clean [`database/schema.sql`](database/schema.sql) and sample [`database/seed.example.sql`](database/seed.example.sql) are included so you can spin up and evaluate the full application locally.
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) installed.
 
-### Execution
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- MySQL 8.0+ (local or Docker)
+
+### 1. Clone the repository
+
 ```bash
-# Clone the repository
-git clone [https://github.com/dan-dealmeida/NorionAdvisorApp.git](https://github.com/dan-dealmeida/NorionAdvisorApp.git)
-
-# Navigate into the project folder
+git clone https://github.com/dan-dealmeida/NorionAdvisorApp.git
 cd NorionAdvisorApp
+```
 
-# Restore dependencies and build the solution
+### 2. Provision the local MySQL database
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.example.sql
+```
+
+This creates the `norion` schema and seeds a demo partner account (`demo@example.com` / `Demo1234`), two sample companies (`SC` and `SP`), a sample product, and a 2-step decision tree.
+
+### 3. Configure connection string & SMTP settings
+
+Copy `appsettings.example.json` to `appsettings.Development.json` (ignored by Git) or configure values using `dotnet user-secrets` / environment variables:
+
+```bash
+cp appsettings.example.json appsettings.Development.json
+```
+
+Update the settings in `appsettings.Development.json`:
+
+| Key | Description |
+| :--- | :--- |
+| `ConnectionStrings:DefaultConnection` | MySQL connection string pointing to the `norion` database |
+| `EmailSettings:SmtpServer` | SMTP host (e.g., `smtp.gmail.com`) |
+| `EmailSettings:SmtpPort` | SMTP port (default `587`) |
+| `EmailSettings:SenderEmail` | Sender address used for notifications and recovery codes |
+| `EmailSettings:SenderPassword` | SMTP password or app-specific password |
+| `EmailSettings:NotificationRecipient` | Optional recipient email notified when a quiz finishes (leave empty to disable) |
+
+### 4. Build and run
+
+```bash
 dotnet restore
 dotnet build
-
-# Run the application
 dotnet run
+```
+
+Open `https://localhost:7089` (or `http://localhost:5259`) in your browser.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

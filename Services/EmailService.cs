@@ -14,10 +14,10 @@ namespace NorionAdvisor.Services
         public EmailService(IConfiguration configuration)
         {
             var emailSettings = configuration.GetSection("EmailSettings");
-            _smtpServer = emailSettings["SmtpServer"];
-            _smtpPort = int.Parse(emailSettings["SmtpPort"]);
-            _senderEmail = emailSettings["SenderEmail"];
-            _senderPassword = emailSettings["SenderPassword"];
+            _smtpServer = emailSettings["SmtpServer"] ?? string.Empty;
+            _smtpPort = int.TryParse(emailSettings["SmtpPort"], out var port) ? port : 587;
+            _senderEmail = emailSettings["SenderEmail"] ?? string.Empty;
+            _senderPassword = emailSettings["SenderPassword"] ?? string.Empty;
         }
 
         public void SendEmail(string toEmail, string subject, string body)
