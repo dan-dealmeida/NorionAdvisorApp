@@ -1,4 +1,6 @@
+using System;
 using Dapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MySql.Data.MySqlClient;
@@ -10,6 +12,8 @@ namespace NorionAdvisor.Pages
 {
     public class ForgotPasswordModel : PageModel
     {
+        private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
+
         [BindProperty]
         public ForgotPasswordInputModel Input { get; set; }
 
@@ -21,8 +25,6 @@ namespace NorionAdvisor.Pages
         public ForgotPasswordModel(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection");
-
-            // Instanciar EmailService com base na configuração
             _emailService = new EmailService(configuration);
         }
 
@@ -30,51 +32,55 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnPost()
         {
-            if (string.IsNullOrEmpty(Input.Email))
+            if (Input == null || string.IsNullOrWhiteSpace(Input.Email))
             {
                 ErrorMessage = "Por favor, insira um e-mail válido.";
                 return Page();
             }
 
+            string normalizedEmail = Input.Email.Trim();
+
             try
             {
+                // Reset any previous recovery state
+                HttpContext.Session.Remove("RecoveryCode");
+                HttpContext.Session.Remove("RecoveryEmail");
+                HttpContext.Session.Remove("RecoveryCodeExpiresAtUtc");
+                HttpContext.Session.Remove("RecoveryAttempts");
+                HttpContext.Session.SetString("RecoveryCodeVerified", "false");
+
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
 
-                    // Verificar se o e-mail existe no banco de dados
                     string query = "SELECT idPessoas FROM Usuario WHERE Email = @Email";
-                    var user = dbConnection.QueryFirstOrDefault(query, new { Email = Input.Email });
+                    var user = dbConnection.QueryFirstOrDefault(query, new { Email = normalizedEmail });
 
                     if (user != null)
                     {
-                        // Gerar o código de recuperação
                         var code = CodeGenerator.GenerateRandomCode();
 
-                        // Enviar o código por e-mail
-                        _emailService.SendEmail(Input.Email, "Código de Recuperação de Senha", 
-                            $"Seu código de recuperação de senha é: {code}");
+                        _emailService.SendEmail(
+                            normalizedEmail,
+                            "Código de Recuperação de Senha",
+                            $"Seu código de recuperação de senha é: {code}\nEste código expira em 10 minutos.");
 
-                        // Salvar o código e o e-mail na sessão
                         HttpContext.Session.SetString("RecoveryCode", code);
-                        HttpContext.Session.SetString("RecoveryEmail", Input.Email);
-
-                        return RedirectToPage("/VerifyCodeModel"); // Redirecionar para a página de código
-                    }
-                    else
-                    {
-                        ErrorMessage = "E-mail não encontrado.";
-                        return Page();
+                        HttpContext.Session.SetString("RecoveryEmail", normalizedEmail);
+                        HttpContext.Session.SetString("RecoveryCodeExpiresAtUtc", DateTime.UtcNow.Add(CodeLifetime).ToString("O"));
+                        HttpContext.Session.SetInt32("RecoveryAttempts", 0);
                     }
                 }
+
+                // Always redirect to prevent account enumeration
+                return RedirectToPage("/VerifyCodeModel");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erro: {ex.Message}");
+                Console.WriteLine($"Erro ao iniciar recuperação de senha: {ex.Message}");
                 ErrorMessage = "Ocorreu um erro. Por favor, tente novamente.";
                 return Page();
             }
         }
     }
-
 }

@@ -68,19 +68,27 @@ namespace NorionAdvisor.Pages
 
        public IActionResult OnPost(string company)
         {
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
             try
             {
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
 
-                    // Fetch the selected company based on the CNPJ
+                    // Scope company lookup to the authenticated user's organization to prevent IDOR
                     string query = @"
                         SELECT NomeEmpresa, CNPJ, `semIE?` AS SemIE, sigla, ID_CNPJ 
                         FROM empresa 
-                        WHERE CNPJ = @CNPJ";
+                        WHERE CNPJ = @CNPJ AND idEmpresas = @idEmpresas";
 
-                    var selectedCompany = dbConnection.QuerySingleOrDefault<EmpresaModel>(query, new { CNPJ = company });
+                    var selectedCompany = dbConnection.QuerySingleOrDefault<EmpresaModel>(
+                        query,
+                        new { CNPJ = company, idEmpresas = user.idEmpresas });
 
 
                     if (selectedCompany != null)

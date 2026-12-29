@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 
 namespace NorionAdvisor.Utilities
 {
@@ -6,10 +7,14 @@ namespace NorionAdvisor.Utilities
     {
         public static string GenerateRandomCode(int length = 6)
         {
-            var random = new Random();
-            var min = (int)Math.Pow(10, length - 1); // e.g., 100000 for 6 digits
-            var max = (int)Math.Pow(10, length) - 1; // e.g., 999999 for 6 digits
-            return random.Next(min, max).ToString();
+            if (length < 1 || length > 9)
+            {
+                throw new ArgumentOutOfRangeException(nameof(length), "Code length must be between 1 and 9 digits.");
+            }
+
+            int min = (int)Math.Pow(10, length - 1);
+            int maxExclusive = (int)Math.Pow(10, length);
+            return RandomNumberGenerator.GetInt32(min, maxExclusive).ToString();
         }
     }
 }

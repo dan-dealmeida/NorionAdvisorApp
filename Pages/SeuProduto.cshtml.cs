@@ -24,14 +24,13 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnGet(string partNumber)
         {
-
             IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out UserModel user);
-            HttpContext.Session.SetInt32("Nivel", 0);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
 
-            // if (sessionResult != null) // If it's not null, it means the user should be redirected to the login page
-            // {
-            //     return sessionResult;
-            // }
+            HttpContext.Session.SetInt32("Nivel", 0);
             try
             {
                 if (string.IsNullOrEmpty(partNumber))
@@ -110,10 +109,10 @@ namespace NorionAdvisor.Pages
                     var parameters = new
                     {
                         ProjectID = project?.IdProjeto,
-                        UserID = user?.idPessoas, // Assuming `idPessoas` is the user ID
-                        IDCNPJ = company.ID_CNPJ,
-                        ProductID = Produto.IdProdutos, // Assuming `IdProduto` is the product ID
-                        Date = DateTime.Now, // Set the current date
+                        UserID = user?.idPessoas,
+                        IDCNPJ = company?.ID_CNPJ,
+                        ProductID = Produto.IdProdutos,
+                        Date = DateTime.Now,
                         cnpj = project?.CnpjCliente,
                         nome = project?.NomeProjeto
 
@@ -136,6 +135,12 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnGetDownloadSuggestionET(string partNumber)
         {
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out _);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
             try
             {
                 if (string.IsNullOrEmpty(partNumber))
@@ -150,13 +155,13 @@ namespace NorionAdvisor.Pages
                     return RedirectToPage("/Error", new { message = "Produto não encontrado." });
                 }
 
-                string sugestaoET = Produto.SugestaoET ?? "Sugestão não disponível";
-                string content = $"<li>Sugestão ET: {sugestaoET}</li>";
+                string sugestaoET = System.Net.WebUtility.HtmlEncode(Produto.SugestaoET ?? "Sugestão não disponível");
+                string content = $"<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\" /><title>Termo de Referência</title></head><body><ul><li>Sugestão ET: {sugestaoET}</li></ul></body></html>";
 
                 byte[] byteArray = System.Text.Encoding.UTF8.GetBytes(content);
                 var stream = new MemoryStream(byteArray);
 
-                return File(stream, "text/html", "TermoDeReferencia.html");
+                return File(stream, "text/html; charset=utf-8", "TermoDeReferencia.html");
             }
             catch (Exception ex)
             {
@@ -178,17 +183,6 @@ namespace NorionAdvisor.Pages
                     string query = "SELECT * FROM norion.produto WHERE PartNumber = @PartNumber";
 
                     var produto = dbConnection.QuerySingleOrDefault<ProdutoModel>(query, new { partNumber });
-
-                    // Log the result to debug
-                    if (produto != null)
-                    {
-                        Console.WriteLine($"Fetched Produto: {JsonSerializer.Serialize(produto)}");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Produto not found.");
-                    }
-
                     return produto;
                 }
             }

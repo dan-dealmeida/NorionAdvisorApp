@@ -1,8 +1,11 @@
 using System;
+using System.Linq;
+using Dapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MySql.Data.MySqlClient;
-using Dapper;
+using NorionAdvisor.Utilities;
 
 namespace NorionAdvisor.Pages
 {
@@ -21,11 +24,24 @@ namespace NorionAdvisor.Pages
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-        public void OnGet() { }
+        public IActionResult OnGet()
+        {
+            if (!IsRecoveryVerified())
+            {
+                return RedirectToPage("/ForgotPassword");
+            }
+
+            return Page();
+        }
 
         public IActionResult OnPost()
         {
-            if (string.IsNullOrEmpty(Input.NewPassword) || string.IsNullOrEmpty(Input.ConfirmPassword))
+            if (!IsRecoveryVerified())
+            {
+                return RedirectToPage("/ForgotPassword");
+            }
+
+            if (Input == null || string.IsNullOrEmpty(Input.NewPassword) || string.IsNullOrEmpty(Input.ConfirmPassword))
             {
                 ErrorMessage = "Por favor, preencha todos os campos.";
                 return Page();
@@ -45,22 +61,29 @@ namespace NorionAdvisor.Pages
 
             try
             {
+                var savedEmail = HttpContext.Session.GetString("RecoveryEmail");
+                if (string.IsNullOrEmpty(savedEmail))
+                {
+                    return RedirectToPage("/ForgotPassword");
+                }
+
+                string hashedPassword = PasswordHasher.HashPassword(Input.NewPassword);
+
                 using (var dbConnection = new MySqlConnection(_connectionString))
                 {
                     dbConnection.Open();
 
-                    var savedEmail = HttpContext.Session.GetString("RecoveryEmail");
-                    if (string.IsNullOrEmpty(savedEmail))
-                    {
-                        ErrorMessage = "Sessão expirada. Por favor, solicite um novo código de recuperação.";
-                        return RedirectToPage("/ForgotPassword");
-                    }
-
                     string query = "UPDATE Usuario SET SenhaCalculadora = @NewPassword WHERE Email = @Email";
-                    int rowsAffected = dbConnection.Execute(query, new { NewPassword = Input.NewPassword, Email = savedEmail });
+                    int rowsAffected = dbConnection.Execute(query, new { NewPassword = hashedPassword, Email = savedEmail });
 
                     if (rowsAffected > 0)
                     {
+                        HttpContext.Session.Remove("RecoveryCode");
+                        HttpContext.Session.Remove("RecoveryEmail");
+                        HttpContext.Session.Remove("RecoveryCodeExpiresAtUtc");
+                        HttpContext.Session.Remove("RecoveryAttempts");
+                        HttpContext.Session.Remove("RecoveryCodeVerified");
+
                         SuccessMessage = "Senha redefinida com sucesso!";
                         return RedirectToPage("/Login");
                     }
@@ -73,10 +96,16 @@ namespace NorionAdvisor.Pages
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erro: {ex.Message}");
+                Console.WriteLine($"Erro ao redefinir senha: {ex.Message}");
                 ErrorMessage = "Ocorreu um erro. Por favor, tente novamente.";
                 return Page();
             }
+        }
+
+        private bool IsRecoveryVerified()
+        {
+            return string.Equals(HttpContext.Session.GetString("RecoveryCodeVerified"), "true", StringComparison.Ordinal) &&
+                   !string.IsNullOrEmpty(HttpContext.Session.GetString("RecoveryEmail"));
         }
 
         private bool IsPasswordSafe(string password)

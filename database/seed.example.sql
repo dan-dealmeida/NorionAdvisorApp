@@ -3,10 +3,10 @@
 
 USE `norion`;
 
--- Demo partner account (Password: Demo1234)
+-- Demo partner account (Password: Demo1234 — stored as PBKDF2-SHA256)
 INSERT INTO `Usuario` (`idPessoas`, `nome`, `idEmpresas`, `Email`, `SenhaCalculadora`)
-VALUES (1, 'Demo Partner', 100, 'demo@example.com', 'Demo1234')
-ON DUPLICATE KEY UPDATE `nome` = VALUES(`nome`);
+VALUES (1, 'Demo Partner', 100, 'demo@example.com', 'pbkdf2-sha256$100000$XnIfZgqSl94G5byUZ8OOpQ==$fJmtNZcLcbNAOo4tdmKl7c2j2TyTBalqVHaHHpavlQA=')
+ON DUPLICATE KEY UPDATE `nome` = VALUES(`nome`), `SenhaCalculadora` = VALUES(`SenhaCalculadora`);
 
 -- Demo companies (SC local + SP interstate with IE to exercise DIFAL / Resale branching)
 INSERT INTO `empresa` (`ID_CNPJ`, `idEmpresas`, `NomeEmpresa`, `CNPJ`, `semIE?`, `sigla`)

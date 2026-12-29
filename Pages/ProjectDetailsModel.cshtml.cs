@@ -33,11 +33,21 @@ namespace NorionAdvisor.Pages
 
         public IActionResult OnPost()
         {
+            IActionResult sessionResult = Helpers.SessionHelper.ValidateUserSession(HttpContext, out _);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
 
             // Create a JSON object for project data
             var projectData = new
             {
-                 IdProjeto = Guid.NewGuid().ToString(),
+                IdProjeto = Guid.NewGuid().ToString(),
                 NomeProjeto = ProjectName,
                 CnpjCliente = CNPJ
             };
@@ -45,13 +55,10 @@ namespace NorionAdvisor.Pages
             string json = JsonSerializer.Serialize(projectData);
 
             // Store the project JSON in session
-            HttpContext.Session.SetString("ProjectData", json); // Save JSON data to session
+            HttpContext.Session.SetString("ProjectData", json);
 
             TempData["SuccessMessage"] = $"Projeto '{projectData.NomeProjeto}' associado ao CNPJ '{projectData.CnpjCliente}' foi registrado com sucesso!";
-            Console.WriteLine(projectData.IdProjeto);
             return RedirectToPage("/QuizModel");
-            
-
         }
     }
 }

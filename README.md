@@ -136,6 +136,12 @@ Open `https://localhost:7089` (or `http://localhost:5259`) in your browser.
 
 ---
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for the vulnerability disclosure process and implemented security controls (PBKDF2-SHA256 password hashing, cryptographically secure expiring recovery codes, organization-scoped session authorization, output encoding, and hardened cookies/headers).
+
+---
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).

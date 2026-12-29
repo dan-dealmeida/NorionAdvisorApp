@@ -57,7 +57,17 @@ namespace NorionAdvisor.Pages
 
         public async Task<IActionResult> OnPostAsync(string selectedOption)
         {
-            
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out _);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
+            if (string.IsNullOrWhiteSpace(selectedOption))
+            {
+                return RedirectToPage();
+            }
+
             Nivel = HttpContext.Session.GetInt32("Nivel") ?? 0;
 
             if (string.IsNullOrEmpty(Titulo))

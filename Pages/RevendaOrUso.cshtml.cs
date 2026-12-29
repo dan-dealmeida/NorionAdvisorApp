@@ -1,18 +1,41 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Http;
+using NorionAdvisor.Helpers;
+using NorionAdvisor.Models;
 
 namespace NorionAdvisor.Pages
 {
     public class RevendaOrUsoModel : PageModel
     {
+        public IActionResult OnGet()
+        {
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out _);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
+            return Page();
+        }
+
         public IActionResult OnPost(int choice)
         {
-            // Save the choice as a boolean (1 for Revenda, 0 for Uso e Consumo)
+            IActionResult sessionResult = SessionHelper.ValidateUserSession(HttpContext, out _);
+            if (sessionResult != null)
+            {
+                return sessionResult;
+            }
+
+            if (choice != 0 && choice != 1)
+            {
+                return Page();
+            }
+
+            // Save the choice (1 for Revenda, 0 for Uso e Consumo)
             HttpContext.Session.SetInt32("UserChoice", choice);
 
-            // Redirect to the next page
-            return RedirectToPage("/ProjectDetailsModel"); // Replace with your actual next page
+            return RedirectToPage("/ProjectDetailsModel");
         }
     }
 }

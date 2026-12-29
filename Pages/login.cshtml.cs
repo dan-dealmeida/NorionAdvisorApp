@@ -3,8 +3,9 @@ using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using MySql.Data.MySqlClient;
-using Microsoft.AspNetCore.Http; // Add this namespace for session
+using Microsoft.AspNetCore.Http;
 using NorionAdvisor.Models;
+using NorionAdvisor.Utilities;
 
 namespace NorionAdvisor.Pages
 {
@@ -22,7 +23,7 @@ namespace NorionAdvisor.Pages
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-         public void OnGet()
+        public void OnGet()
         {
             // Clear all session data
             HttpContext.Session.Clear();
@@ -42,13 +43,22 @@ namespace NorionAdvisor.Pages
                 {
                     dbConnection.Open();
 
-                    // Check if user exists
-                    string query = "SELECT idPessoas, nome, idEmpresas, Email, SenhaCalculadora FROM Usuario WHERE Email = @Email AND SenhaCalculadora = @Password";
-                    var user = dbConnection.QueryFirstOrDefault(query, new { Email = Input.Username, Password = Input.Password });
+                    string query = "SELECT idPessoas, nome, idEmpresas, Email, SenhaCalculadora FROM Usuario WHERE Email = @Email";
+                    var user = dbConnection.QueryFirstOrDefault<LoginUserRecord>(query, new { Email = Input.Username });
 
-                    if (user != null)
+                    if (user != null && PasswordHasher.VerifyPassword(Input.Password, user.SenhaCalculadora, out bool needsRehash))
                     {
-                        // Create JSON object for user data
+                        if (needsRehash)
+                        {
+                            string upgradedHash = PasswordHasher.HashPassword(Input.Password);
+                            dbConnection.Execute(
+                                "UPDATE Usuario SET SenhaCalculadora = @Hash WHERE idPessoas = @Id",
+                                new { Hash = upgradedHash, Id = user.idPessoas });
+                        }
+
+                        // Rotate session state before storing authenticated identity
+                        HttpContext.Session.Clear();
+
                         var userData = new
                         {
                             idPessoas = user.idPessoas,
@@ -58,13 +68,7 @@ namespace NorionAdvisor.Pages
                         };
 
                         string json = JsonSerializer.Serialize(userData);
-
-                        // Store the user JSON in session
-                        HttpContext.Session.SetString("UserData", json); // Save JSON data to session
-
-                        // Log JSON for demonstration purposes (replace with email sending logic)
-                        Console.WriteLine("User Data JSON:");
-                        Console.WriteLine(json);
+                        HttpContext.Session.SetString("UserData", json);
 
                         return RedirectToPage("/SelectCompanyModel");
                     }
@@ -77,11 +81,19 @@ namespace NorionAdvisor.Pages
             }
             catch (Exception ex)
             {
-                // Log and display the error
-                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Error during login: {ex.Message}");
                 ErrorMessage = "Ocorreu um erro durante o login. Por favor, tente novamente.";
                 return Page();
             }
+        }
+
+        private sealed class LoginUserRecord
+        {
+            public int idPessoas { get; set; }
+            public string nome { get; set; } = string.Empty;
+            public int idEmpresas { get; set; }
+            public string Email { get; set; } = string.Empty;
+            public string SenhaCalculadora { get; set; } = string.Empty;
         }
     }
 }
